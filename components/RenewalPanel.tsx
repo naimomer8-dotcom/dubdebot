@@ -31,25 +31,19 @@ export default function RenewalPanel({ access, firstName, phone, compact = false
     onDone?.();
   }
 
-  const title = expired
-    ? paid
-      ? "השנה שלנו יחד הסתיימה."
-      : "30 הימים במתנה הסתיימו."
-    : paid
-      ? `נשארו ${access.daysLeft} ימים למנוי שלך.`
-      : `נשארו לך ${access.daysLeft} ימים במתנה.`;
+  const title = expired ? "החשבון הזה לא פעיל כרגע." : paid ? `נשארו ${access.daysLeft} ימים למנוי שלך.` : "הפלטפורמה פתוחה לך בחינם.";
 
   return (
     <div className={`renew ${compact ? "compact" : ""}`}>
       {!compact && <NirPose pose={expired ? "hourglass" : "welcome"} width={190} className="renew-nir" eager />}
       <span className="eyebrow">{paid ? "המנוי השנתי" : "המנוי שלך"}</span>
-      <h2 className="h-display">{title} <span className="gold">{paid ? "רוצה להמשיך איתנו?" : "רוצה להמשיך להתייעץ איתי?"}</span></h2>
+      <h2 className="h-display">{title} <span className="gold">{paid ? "רוצה להמשיך איתנו?" : "רוצה שנדבר?"}</span></h2>
       {state === "done" ? (
         <div className="renew-done glass edge">
           <Icon name="check" size={22} />
           <div>
             <b>קיבלנו, {firstName}.</b>
-            <p>נציג מהצוות שלי יחזור אליך בהקדם עם כל הפרטים על המנוי השנתי. {expired ? "ברגע שהמנוי יוסדר – הכל נפתח לך בחזרה, כולל כל מה ששמרת בתיק." : ""}</p>
+            <p>נציג מהצוות שלי יחזור אליך בהקדם.</p>
             {access.renewalRequestedAt && <small className="muted">הבקשה נשלחה ב-{new Date(access.renewalRequestedAt).toLocaleDateString("he-IL")}</small>}
           </div>
         </div>
@@ -57,8 +51,8 @@ export default function RenewalPanel({ access, firstName, phone, compact = false
         <>
           <p className="lead" style={{ margin: 0 }}>
             {expired
-              ? "כל התוכניות, המשימות והשיחות שלך שמורים ומחכים לך. תשאיר פרטים – נציג מהצוות שלי יחזור אליך, יסגור איתך את המנוי השנתי, והגישה נפתחת מיד."
-              : "תשאיר פרטים ונציג מהצוות שלי יחזור אליך עם המנוי השנתי – כדי שלא תיעצר באמצע הדרך."}
+              ? "כל התוכניות והשיחות שלך שמורים. תשאיר פרטים ונציג מהצוות שלי יחזור אליך."
+              : "תשאיר פרטים ונציג מהצוות שלי יחזור אליך – רבע שעה בטלפון, בחינם."}
           </p>
           <form className="renew-form glass edge" onSubmit={send}>
             <div className="field">

@@ -7,11 +7,9 @@ import Icon from "./Icon";
 import { MoreSheet } from "./BottomNav";
 import { RoomsGrid } from "./Rooms";
 import TextSize from "./TextSize";
-import { storyOfDay } from "@/lib/rooms";
-import { trackWaJoin } from "./EventsPopup";
 import type { ConvItem, ShellUser } from "@/lib/data";
 import type { Step } from "@/lib/home";
-import { webinarLabel, WEBINAR_PUBLIC, WEBINAR_TIME, WEBINAR_WA_GROUP } from "@/lib/webinarDates";
+import type { Mission } from "@/lib/missions";
 import OnboardingCard from "./OnboardingCard";
 
 const DAYS = ["ראשון", "שני", "שלישי", "רביעי", "חמישי", "שישי", "שבת"];
@@ -55,20 +53,10 @@ function ask(text: string) {
   window.location.href = "/chat?new=1";
 }
 
-export default function HomeClient({ user, conversations, steps, xrayScore, quote, webinarDate }: { user: ShellUser; conversations: ConvItem[]; steps: Step[]; xrayScore: number | null; quote: string; webinarDate: string }) {
+export default function HomeClient({ user, conversations, quote, mission, checkup }: { user: ShellUser; conversations: ConvItem[]; steps: Step[]; xrayScore: number | null; quote: string; webinarDate: string; mission: Mission; checkup: { total: number; token: string } | null }) {
   const [side, setSide] = useState(false);
   const [more, setMore] = useState(false);
   const now = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Jerusalem" }));
-  const doneCount = steps.filter((s) => s.done).length;
-  const next = steps.find((s) => !s.done);
-  const story = storyOfDay();
-
-  const runStep = (s: Step) => {
-    if (s.key === "events") return window.dispatchEvent(new Event("dd:open-events"));
-    if (s.key === "wa") { trackWaJoin(); window.open(WEBINAR_WA_GROUP, "_blank", "noopener"); return; }
-    if (s.href) window.location.href = s.href;
-  };
-
   return (
     <div className="app home-app">
       <Sidebar active="home" conversations={conversations} user={user} open={side} onClose={() => setSide(false)} />
@@ -98,70 +86,31 @@ export default function HomeClient({ user, conversations, steps, xrayScore, quot
 
           <OnboardingCard />
 
-          <Link className="home-card ck-home" href="/checkup" aria-label="צ׳קאפ אישי ועסקי ותוכנית ל-2027">
-            <span className="ck-home-ring" aria-hidden>?<small>/10</small></span>
+          {/* KISS home (30.11.2026): ask box → this week's mission → checkup → the tools. Nothing else. */}
+          <Link className="home-card home-next home-mission" href={mission.href} aria-label={`משימת השבוע: ${mission.title}`}>
+            <div className="home-next-row">
+              <span className="home-next-ico"><Icon name="target" size={22} /></span>
+              <div className="home-next-txt">
+                <small>משימת השבוע · {mission.n} מתוך 8</small>
+                <b>{mission.title}</b>
+                <span>{mission.sub}</span>
+              </div>
+              <span className="home-go">להתחיל</span>
+            </div>
+          </Link>
+
+          <Link className="home-card ck-home" href={checkup ? `/checkup/r/${checkup.token}` : "/checkup"} aria-label="הצ׳קאפ העסקי 2027">
+            <span className="ck-home-ring" aria-hidden>{checkup ? checkup.total : "?"}<small>/10</small></span>
             <span className="ck-home-txt">
-              <small>במתנה מניר · כ-10 דקות</small>
-              <b>הצ׳קאפ האישי והעסקי + תוכנית ל-2027</b>
-              <span className="muted">ציון לעסק וציון לך: בית, משכנתא, נדל״ן ופרישה. ותוכנית מפורטת לשנה הקרובה.</span>
+              <small>{checkup ? "הצ׳קאפ שלך · התוכנית ל-2027" : "חינם · כ-10 דקות"}</small>
+              <b>{checkup ? "לפתוח את התוכנית שלך ל-2027" : "הצ׳קאפ העסקי 2027"}</b>
+              <span className="muted">{checkup ? "הציון, המהלכים והתוכנית שבנית. אפשר גם לעשות שוב ולראות מה זז." : "ציון לעסק, כמה כסף בורח, ותוכנית כתובה לשנה הקרובה."}</span>
             </span>
             <Icon name="arrowLeft" size={20} className="ico-move" />
           </Link>
 
-          {next && (
-            <section className="home-card home-next" aria-label="הצעד הבא שלך">
-              <div className="home-next-row">
-                <span className="home-next-ico"><Icon name={next.key === "xray" ? "scan" : next.key === "money" ? "coin" : next.key === "events" ? "calendar" : next.key === "vault" ? "vault" : "chat"} size={22} /></span>
-                <div className="home-next-txt">
-                  <small>הצעד הבא שלך · {doneCount} מתוך {steps.length}</small>
-                  <b>{next.title}</b>
-                  {next.sub && <span>{next.sub}</span>}
-                </div>
-                <button className="home-go" onClick={() => runStep(next)}>{next.key === "wa" ? "להצטרף" : "להתחיל"}</button>
-              </div>
-              <div className="home-bar" aria-hidden="true">
-                {steps.map((s) => <i key={s.key} className={s.done ? "on" : s === next ? "now" : ""} />)}
-              </div>
-            </section>
-          )}
-
-          <h2 className="home-q">לאיזה חדר נכנסים היום?</h2>
+          <h2 className="home-q">הכלים</h2>
           <RoomsGrid />
-          <Link className="home-card home-story home-studio" href="/studio">
-            <span className="home-next-ico"><Icon name="spark" size={22} /></span>
-            <div className="home-next-txt"><small>סטודיו גרפיקה</small><b>לעצב פוסט, סטורי או מודעה</b><span>8 סגנונות, ניר כותב את הטקסט, מורידים בלחיצה.</span></div>
-            <Icon name="arrow" size={20} />
-          </Link>
-
-
-          <Link className="home-card home-story" href="/rooms/social#story">
-            <span className="home-next-ico"><Icon name="image" size={22} /></span>
-            <div className="home-next-txt">
-              <small>הסטורי של היום</small>
-              <b>{story.title}</b>
-              <span>3 פריימים, 2 דקות. ניר כותב לך את הטקסט.</span>
-            </div>
-            <Icon name="arrow" size={20} />
-          </Link>
-
-
-          <div className="home-row">
-            <Link className="home-card home-mini" href="/xray">
-              <small>הרנטגן שלך</small>
-              {xrayScore !== null ? <b className="num">{xrayScore}<em>/100</em></b> : <b>עוד לא נבדק</b>}
-            </Link>
-            {WEBINAR_PUBLIC ? (
-              <button className="home-card home-mini" onClick={() => window.dispatchEvent(new Event("dd:open-events"))}>
-                <small>הוובינר הבא</small>
-                <b>{webinarLabel(webinarDate)} · {WEBINAR_TIME}</b>
-              </button>
-            ) : (
-              <Link className="home-card home-mini" href="/plans">
-                <small>המסלולים</small>
-                <b>פגישה אישית עם ניר</b>
-              </Link>
-            )}
-          </div>
 
           <section className="home-hero home-hero-sm" aria-label="המשפט של ניר להיום">
             <img src="/nir/home-suit.webp" alt="ניר דובדבני" />

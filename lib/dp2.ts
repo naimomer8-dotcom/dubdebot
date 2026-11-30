@@ -3,7 +3,7 @@ import { db } from "./supabase";
 import { contactOf } from "./automation";
 import { alert } from "./alerts";
 import { noAstral } from "./journeys";
-import { nextSendable, render2, stage2 } from "./journeys2";
+import { nextSendable, render2, stage2, waTemplate } from "./journeys2";
 import { TOOLS } from "./persona";
 
 /**
@@ -109,6 +109,10 @@ export async function sendDp2(userId: string, key: string, opts: { claim?: strin
     await supabase.from("journey_sends").delete().eq("user_id", userId).eq("stage", claim);
     return { sent: false, reason: "test mode" };
   }
+  if (!waTemplate(st) && !(st.email && contact.email)) {
+    await supabase.from("journey_sends").delete().eq("user_id", userId).eq("stage", claim);
+    return { sent: false, reason: "no channel" };
+  }
   const { data: u } = await supabase.from("users").select("marketing_consent, marketing_opt_out").eq("id", userId).maybeSingle();
   // Israeli anti-spam law: marketing only with consent and no opt-out; service messages go to everyone
   if (st.kind === "marketing" && (!u?.marketing_consent || u?.marketing_opt_out)) {
@@ -118,14 +122,14 @@ export async function sendDp2(userId: string, key: string, opts: { claim?: strin
   const vars: Record<string, string> = {
     first_name: contact.first_name,
     app_url: app(),
-    plans_url: `${app()}/plans`,
+    plans_url: "",
     meeting_when: opts.extra?.meeting_when ?? "",
     rep_name: opts.extra?.rep_name ?? "הצוות שלנו",
     next_step: nextStep(opts.extra?.next_step),
-    built_summary: key === "d14" || key === "d21" ? await builtSummary(userId) : "",
-    top_tool: key === "d7_active" ? await topTool(userId) : "",
-  };
+      };
   const emailText = st.email ? noAstral(render2(st.email, vars)) : "";
+  // DP4: the Rav Messer template button (field "plans_url") points to this message's own call to action, never to the plans page
+  vars.plans_url = emailText.match(/https?:\/\/\S+/)?.[0] ?? `${app()}/home`;
   const body = JSON.stringify({
     event: "journey",
     at: new Date().toISOString(),
@@ -134,8 +138,9 @@ export async function sendDp2(userId: string, key: string, opts: { claim?: strin
     data: {
       stage: claim,
       track: "dp2",
-      whatsapp_template: st.wa ?? "",
+      whatsapp_template: waTemplate(st) ?? "",
       email: !!st.email && !!contact.email,
+      // a stage with neither channel available is skipped below
       email_subject: noAstral(render2(st.subject, vars)),
       text: emailText,
       email_parts: emailLines(emailText),

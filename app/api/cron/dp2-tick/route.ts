@@ -14,7 +14,8 @@ const D = 24 * H;
  * DP2 tick (every 10 minutes, from Supabase pg_cron). Bearer CRON_SECRET or DP2_TICK_TOKEN.
  * 1. queued messages whose time has come (quiet hours / Shabbat / "an hour after the meeting")
  * 2. meeting reminders: 20:00 the evening before, and 2 hours before
- * 3. trial / lost day messages (10:00–20:00, one per person per day)
+ * 3. DP4 day messages (10:00–20:00, one per person per day): day 1, and the weekly mission on Sundays
+ * 3b. hot leads → CRM note + team alert (no customer message)
  * 4. team alerts: lead still "new" after 20h, meeting not marked 30 min after, morning summary 08:30
  * ?dry=1 lists what would happen.
  */
@@ -92,22 +93,12 @@ export async function GET(req: Request) {
   if (!isShabbat(now) && il.min >= 10 * 60 && il.min < 20 * 60) {
     const since = new Date(now - 100 * D).toISOString();
     const [{ data: users }, { data: leads }, { data: sends }] = await Promise.all([
-      supabase.from("users").select("id, phone, plan, created_at, access_until, questions_count").gte("created_at", since).neq("plan", "paid").limit(20000),
-      supabase.from("leads").select("user_id, status, meeting_at, next_call_at, created_at").eq("meeting_type", "onboarding").gte("created_at", since).limit(20000),
-      supabase.from("journey_sends").select("user_id, stage, sent_at").like("stage", "dp2:%").gte("sent_at", since).limit(200000),
+      // DP4: everyone with marketing consent (paying members get the weekly missions too)
+      supabase.from("users").select("id, phone, plan, created_at, access_until, questions_count").eq("marketing_consent", true).or("marketing_opt_out.is.null,marketing_opt_out.eq.false").limit(20000),
+      supabase.from("leads").select("user_id, status, meeting_at, next_call_at, created_at").eq("meeting_type", "onboarding").gte("created_at", since).order("created_at", { ascending: false }).limit(20000),
+      // all DP2/DP4 sends ever (missions are once per person, whenever they joined)
+      supabase.from("journey_sends").select("user_id, stage, sent_at").like("stage", "dp2:%").limit(200000),
     ]);
-    const ids = (users ?? []).map((u) => u.id);
-    const fin = new Set<string>();
-    const xr = new Set<string>();
-    for (let i = 0; i < ids.length; i += 500) {
-      const chunk = ids.slice(i, i + 500);
-      const [{ data: f }, { data: x }] = await Promise.all([
-        supabase.from("financials").select("user_id").in("user_id", chunk),
-        supabase.from("xray_results").select("user_id").in("user_id", chunk),
-      ]);
-      for (const r of f ?? []) fin.add(r.user_id);
-      for (const r of x ?? []) xr.add(r.user_id);
-    }
     const lead = new Map<string, { status: string; meeting_at: string | null; next_call_at: string | null }>();
     for (const l of leads ?? []) if (l.user_id && !lead.has(l.user_id)) lead.set(l.user_id, l);
     const sent = new Map<string, Set<string>>();
@@ -126,7 +117,7 @@ export async function GET(req: Request) {
       if ((last.get(u.id) ?? 0) > now - 20 * H) continue;
       const l = lead.get(u.id);
       const key = dueDayStage(
-        { createdAt: Date.parse(u.created_at), accessUntil: u.access_until ? Date.parse(u.access_until) : null, paid: u.plan === "paid", questions: u.questions_count ?? 0, hasFinancials: fin.has(u.id), hasXray: xr.has(u.id), leadStatus: l?.status ?? null, meetingAt: l?.meeting_at ? Date.parse(l.meeting_at) : null, callPicked: !!l?.next_call_at },
+        { createdAt: Date.parse(u.created_at), accessUntil: u.access_until ? Date.parse(u.access_until) : null, paid: u.plan === "paid", questions: u.questions_count ?? 0, hasFinancials: false, hasXray: false, leadStatus: l?.status ?? null, meetingAt: l?.meeting_at ? Date.parse(l.meeting_at) : null, callPicked: !!l?.next_call_at },
         sent.get(u.id) ?? new Set(),
         now,
       );
@@ -138,6 +129,12 @@ export async function GET(req: Request) {
       const worker = async () => { for (let j = queue.shift(); j; j = queue.shift()) await sendDp2(j.id, j.key, { allowQuiet: true }); };
       await Promise.all(Array.from({ length: 6 }, worker));
     }
+  }
+
+  // 3b · hot leads (DP4): finished the checkup, 3+ bot conversations this week, or built a deliverable.
+  // The rep gets a CRM note + an alert; the customer gets nothing. Once per person per 30 days.
+  if (!isShabbat(now)) {
+    try { out.hot = await hotLeads(supabase, now, dry); } catch (e) { out.hot = { error: (e as Error).message }; }
   }
 
   // 4 · team alerts
@@ -198,4 +195,45 @@ async function funnel(supabase: ReturnType<typeof db>, now: number) {
     `רכישות: ${sales ?? 0} (${pct(sales ?? 0, held ?? 0)} מהשיחות, יעד 15–20%)`,
     `פגישות אסטרטגיה: ${strategy ?? 0} מתוך 30`,
   ];
+}
+
+/** Hot-lead detection over the last 7 days. Skips paying members and people already flagged in the last 30 days. */
+async function hotLeads(supabase: ReturnType<typeof db>, now: number, dry: boolean) {
+  const since = new Date(now - 7 * D).toISOString();
+  const [{ data: ck }, { data: convs }, { data: dl }] = await Promise.all([
+    supabase.from("checkup_results").select("user_id").eq("status", "done").gte("finished_at", since).not("user_id", "is", null).limit(2000),
+    supabase.from("conversations").select("user_id").gte("created_at", since).limit(20000),
+    supabase.from("deliverables").select("user_id, title").gte("created_at", since).limit(5000),
+  ]);
+  const why = new Map<string, string[]>();
+  const add = (id: string | null, r: string) => { if (!id) return; const a = why.get(id) ?? []; if (!a.includes(r)) a.push(r); why.set(id, a); };
+  for (const r of ck ?? []) add(r.user_id, "סיים את הצ׳קאפ העסקי");
+  const n = new Map<string, number>();
+  for (const c of convs ?? []) n.set(c.user_id, (n.get(c.user_id) ?? 0) + 1);
+  for (const [id, k] of n) if (k >= 3) add(id, `${k} שיחות עם הבוט השבוע`);
+  for (const d of dl ?? []) add(d.user_id, `בנה תוצר: ${String(d.title ?? "").slice(0, 60)}`);
+  if (!why.size) return 0;
+  const ids = [...why.keys()];
+  const [{ data: users }, { data: flagged }] = await Promise.all([
+    supabase.from("users").select("id, full_name, phone, email, plan").in("id", ids),
+    supabase.from("journey_sends").select("user_id").like("stage", "hot:%").gte("sent_at", new Date(now - 30 * D).toISOString()).in("user_id", ids),
+  ]);
+  const skip = new Set((flagged ?? []).map((f) => f.user_id));
+  const hot = (users ?? []).filter((u) => u.plan !== "paid" && !skip.has(u.id));
+  if (dry) return hot.map((u) => ({ name: u.full_name, why: why.get(u.id) }));
+  for (const u of hot) {
+    const { error } = await supabase.from("journey_sends").insert({ user_id: u.id, stage: `hot:${new Date(now).toISOString().slice(0, 10)}` });
+    if (error) continue;
+    const reasons = why.get(u.id) ?? [];
+    // attach to the person's newest open onboarding lead, or open one for the rep
+    const { data: lead } = await supabase.from("leads").select("id").eq("user_id", u.id).order("created_at", { ascending: false }).limit(1).maybeSingle();
+    let leadId = lead?.id as string | undefined;
+    if (!leadId) {
+      const { data: nl } = await supabase.from("leads").insert({ user_id: u.id, meeting_type: "onboarding", full_name: u.full_name, phone: u.phone ?? "", email: u.email, status: "new", trigger: "hot", note: `ליד חם: ${reasons.join(" · ")}` }).select("id").maybeSingle();
+      leadId = nl?.id;
+    }
+    if (leadId) await supabase.from("lead_activities").insert({ lead_id: leadId, user_id: u.id, kind: "note", body: `ליד חם: ${reasons.join(" · ")}. להתקשר ולהציע רבע שעה על העסק.` });
+    await alert(`hot:${u.id}`, `ליד חם: ${u.full_name}`, [`${u.full_name} · ${u.phone ?? ""}`, ...reasons, "", "להתקשר היום. בלי הודעת מכירה ללקוח, רק שיחה."], 60 * 24 * 30);
+  }
+  return hot.length;
 }

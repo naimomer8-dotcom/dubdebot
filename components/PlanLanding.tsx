@@ -88,7 +88,7 @@ export default function PlanLanding({ tier, signedIn, firstName, owned, offers, 
             </div>
             <div className="pl-hero-cta">
               <Cta id="hero-cta" />
-              {!signedIn && <a className="btn btn-ghost" href={giftHref}>או 30 יום במתנה, בלי כרטיס</a>}
+              {!signedIn && <a className="btn btn-ghost" href={giftHref}>או להתחיל בחינם, בלי כרטיס</a>}
             </div>
             <ul className="pl-proof">
               <li><b className="num">22</b><span>שנה של ליווי עסקים</span></li>
@@ -192,8 +192,8 @@ export default function PlanLanding({ tier, signedIn, firstName, owned, offers, 
             </div>
             {!signedIn && (
               <div className="pl-gift glass edge">
-                <div><b>רוצה להתחיל בלי לשלם?</b><span>30 יום במתנה עם דובדבוט וכל הכלים. בלי כרטיס אשראי.</span></div>
-                <a className="btn btn-glass" href={giftHref}>להתחיל 30 יום במתנה</a>
+                <div><b>רוצה להתחיל בלי לשלם?</b><span>הבוט, הרנטגן, הצ׳קאפ והתיק העסקי פתוחים בחינם. בלי כרטיס אשראי.</span></div>
+                <a className="btn btn-glass" href={giftHref}>להתחיל בחינם</a>
               </div>
             )}
           </div>

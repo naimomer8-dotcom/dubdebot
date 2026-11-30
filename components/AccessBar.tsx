@@ -5,20 +5,20 @@ import Icon from "./Icon";
 import RenewalPanel from "./RenewalPanel";
 import type { ShellUser } from "@/lib/data";
 
-/** Thin bar when the gift month (last 7 days) or the paid year (last 14 days) is about to end. */
+/** Thin bar when a paid year is about to end (last 14 days). Free users never see a countdown. */
 export default function AccessBar({ user }: { user: ShellUser }) {
   const a = user.access;
   const [open, setOpen] = useState(false);
   const [hidden, setHidden] = useState(false);
-  const warn = a.status !== "expired" && a.daysLeft <= (a.plan === "paid" ? 14 : 7);
+  const warn = a.status === "paid" && a.daysLeft <= 14; // free users never see a countdown
   if (!warn || hidden) return null;
-  const text = a.plan === "paid" ? `המנוי השנתי שלך מסתיים בעוד ${a.daysLeft} ימים` : a.daysLeft <= 1 ? "היום האחרון של המנוי במתנה" : `נשארו לך ${a.daysLeft} ימים במנוי המתנה`;
+  const text = `המנוי השנתי שלך מסתיים בעוד ${a.daysLeft} ימים`;
   return (
     <>
       <div className="access-bar" role="status">
         <Icon name="clock" size={16} />
         <span className="ab-long">{text}</span>
-        <span className="ab-short">{a.plan === "paid" ? `עוד ${a.daysLeft} ימים למנוי` : `עוד ${a.daysLeft} ימים במתנה`}</span>
+        <span className="ab-short">{`עוד ${a.daysLeft} ימים למנוי`}</span>
         <button className="btn btn-primary btn-sm" onClick={() => setOpen(true)}>{a.renewalRequestedAt ? "הבקשה התקבלה" : "להמשיך גם אחרי"}</button>
         <button className="icon-btn" onClick={() => setHidden(true)} aria-label="הסתרה"><Icon name="close" size={14} /></button>
       </div>

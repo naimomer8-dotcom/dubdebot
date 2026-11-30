@@ -37,8 +37,9 @@ export const STAGES: Stage[] = [
   { key: "p_d180_check", track: "member", wa: "dp_p_d180_check", subject: "חצי שנה ביחד 🔥", text: "{{first_name}}, חצי שנה ביחד 🔥\n\nאני רוצה לשמוע ממך: מה המספר האחד שזז הכי הרבה בעסק מאז שהצטרפת? הכנסות, לקוחות, שעות עבודה, רווח.\n\nתענה לי פה במשפט. הסיפורים שלכם הם הדבר שהכי מניע אותי.\n\nואם משהו עדיין תקוע, תכתוב לי גם את זה. זה בדיוק מה שנעשה בחצי השנה הבאה." },
   { key: "p_d335_notice", track: "renewal", wa: "dp_p_d335_notice", subject: "עדכון חשוב לגבי המנוי שלך", text: "{{first_name}}, עדכון חשוב לגבי המנוי שלך.\n\nהשנה הראשונה שלך בפלטפורמה מסתיימת ב-{{year_end}}.\n\nמהיום שאחריו המנוי ממשיך אוטומטית ב-₪69 לחודש, לא כולל מע״מ (₪81.42 כולל מע״מ), עם כל מה שיש לך היום: הפלטפורמה, הקורסים, הסדנה \"להעיר את הכסף שבך\" והזום החודשי. החיוב יתבצע בכרטיס ששמור במערכת.\n\nלא צריך לעשות כלום כדי להמשיך. אם אתה לא רוצה להמשיך, אפשר לבטל בלחיצה בעמוד המסלולים:\n{{plans_url}}", transactional: true },
   { key: "p_d365_renewed", track: "renewal", wa: "dp_p_d365_renewed", subject: "ממשיכים ביחד: ₪69 לחודש", text: "{{first_name}}, השנה הראשונה שלך בפלטפורמה הסתיימה, והמנוי ממשיך ב-₪69 לחודש (לא כולל מע״מ).\n\nהכל נשאר פתוח: הפלטפורמה, הקורסים, הסדנה \"להעיר את הכסף שבך\" והזום החודשי.\n\nתודה שאתה איתי 🍒 השנה השנייה היא השנה שבה רואים את התוצאות הגדולות.", transactional: true },
-  { key: "c_abandon", track: "checkout", wa: "dp_c_abandon", subject: "עצרת באמצע. שמרתי לך את ההזמנה", text: "{{first_name}}, ראיתי שהתחלת להצטרף ל-{{plan_name}} ועצרת באמצע.\n\nקורה. לפעמים זה טלפון שצלצל, לפעמים זו שאלה שלא קיבלה תשובה.\n\nשמרתי לך את ההזמנה בדיוק כמו שהשארת אותה. שתי אפשרויות:\n👉 להמשיך מאיפה שעצרת: {{plans_url}}\n👉 לענות \"נציג\", ונציג שלי יחזור אליך ויסגור הכל בטלפון\n\nוהבונוסים שהיו פתוחים לך כשהתחלת עדיין בתוקף, אבל לא לעוד הרבה זמן." },
-  { key: "x_d7", track: "cancelled", wa: "dp_x_d7", subject: "חבל שהלכת. הדלת פתוחה 30 יום", text: "{{first_name}}, ראיתי שביטלת את המנוי.\n\nבלי לחץ, באמת. אבל אני רוצה לדעת: מה לא עבד? תענה לי במשפט, זה עוזר לי לבנות את זה טוב יותר.\n\nודבר אחד שחשוב שתדע: כל מה שבנית שמור. ואם תחזור עד {{return_end}}, אתה ממשיך ב-₪69 לחודש (לא כולל מע״מ) בלי לשלם על שנה מחדש.\n👇 {{plans_url}}" },
+  { key: "c_abandon", track: "checkout", wa: "dp4_c_abandon", subject: "נתקעת בתשלום? אנחנו פה", text: "{{first_name}}, ראיתי שהתחלת להצטרף ל-{{plan_name}} ועצרת באמצע.\n\nקורה. לפעמים זה טלפון שצלצל, לפעמים שאלה שלא קיבלה תשובה.\n\nאם משהו נתקע או נשארה שאלה, תענה \"נציג\" ונציג שלי יחזור אליך." },
+  // DP4 (30.11): no price, no plans link. WhatsApp: dp4_x_d7 once approved (DP4_WHATSAPP=1), email until then.
+  { key: "x_d7", track: "cancelled", wa: "dp4_x_d7", subject: "הבוט נשאר איתך", text: "{{first_name}}, ראיתי שביטלת את המנוי.\n\nבלי לחץ, באמת. הבוט, הרנטגן והתיק העסקי שלך נשארים פתוחים, וכל מה שבנית שמור.\n\nרק תענה לי במשפט: מה לא עבד? זה עוזר לי לבנות את זה טוב יותר." },
   { key: "x_d30", track: "cancelled", wa: "dp_x_d30", subject: "היום נסגר החלון", text: "{{first_name}}, היום נסגר החלון.\n\nעד היום אפשר לחזור לפלטפורמה ב-₪69 לחודש (לא כולל מע״מ), בלי לשלם על שנה. מחר זו כבר הצטרפות מלאה מחדש.\n\nהסדנה \"להעיר את הכסף שבך\" מתקרבת, והזום החודשי עם ניר בדרך. אם אתה רוצה להיות שם:\n👇 {{plans_url}}" },
   { key: "x_d90", track: "cancelled", wa: "dp_x_d90", subject: "3 חודשים בלי הפלטפורמה", text: "{{first_name}}, 3 חודשים בלי הפלטפורמה.\n\nמה השתנה בעסק? אם התשובה היא \"לא הרבה\", אתה יודע מה לעשות.\n\nהקורסים, הכלים והתיק העסקי שלך מחכים. חוזרים לפלטפורמה וממשיכים מאיפה שעצרת:\n👇 {{plans_url}}" },
   { key: "w_eve", track: "webinar", wa: "dp_w_eve", subject: "ביום ראשון בערב אני בלייב. שמרתי לך מקום", text: "{{first_name}}, ביום ראשון ({{webinar}}) ב-{{webinar_time}} אני עולה לוובינר חי: \"מנועי צמיחה לעסק שלך לשנת 2027\".\n\nמה שעבד ב-2026 לא יעבוד ב-2027. אני מראה את 4 השינויים שכל עסק חייב לעשות: אוטומציה, בידול, חשיבת סקייל, ולמה \"אין יותר עסק קטן\". ואז שאלות, מול כולם.\n\nבסוף אני מציג את הפלטפורמה ואת מחיר ההשקה, רק למי שנמצא שם.\n\nשמור מקום 👇\n{{webinar_url}}\n\n📲 לעדכונים על הוובינר, בקבוצה שקטה 👇\n{{wa_group}}" },
@@ -75,15 +76,14 @@ export function dueStage(u: JourneyUser, sent: Set<string>, now = Date.now()): S
     const toYear = u.year_ends_at ? (new Date(u.year_ends_at).getTime() - now) / D : 999;
     if (u.renewal_mode === "cancelled") {
       const since = -toYear;
-      if (since >= 90) candidates.push("x_d90");
-      else if (since >= 30) candidates.push("x_d30");
-      else if (since >= 7) candidates.push("x_d7");
+      // DP4: x_d30 / x_d90 retired (no win-back pressure); one honest question at day 7
+      if (since >= 7 && since < 30) candidates.push("x_d7");
     } else {
       if (toYear <= 0) candidates.push("p_d365_renewed");
       // no reminder before the move to ₪69 (Nir's decision, 14.10.2026)
       else if (subAge >= 180) candidates.push("p_d180_check");
-      else if (subAge >= 90) candidates.push("p_d90_upsell");
-      else if (subAge >= 30) candidates.push("p_d30_upsell");
+      // DP4: p_d30_upsell / p_d90_upsell retired (no upsell to paying members)
+      else if (subAge >= 30) { /* nothing between day 30 and day 180 */ }
       else if (subAge >= 14) candidates.push("p_d14_ref");
       else if (subAge >= 7) candidates.push("p_d7_zoom");
       else if (subAge >= 2) candidates.push("p_d2_courses");

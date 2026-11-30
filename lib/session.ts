@@ -34,16 +34,26 @@ export async function clearSession() {
   store.set(COOKIE, "", { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: 0 });
 }
 
-export type Access = { status: "trial" | "paid" | "expired"; plan: string; tier: "basic" | "private" | "upgrade" | "pro" | null; accessUntil: string; daysLeft: number; renewalRequestedAt: string | null; renewalMode: string };
+/**
+ * Access model (value-first, 30.11.2026): the bot, x-ray, vault and checkup are free forever.
+ * "paid" = an active subscription (courses, zoom, workshop). "free" = everyone else, with no expiry.
+ * "expired" now means only a user the back office blocked (access_until set to the BLOCKED sentinel).
+ */
+export type Access = { status: "free" | "paid" | "expired"; plan: "free" | "paid"; tier: "basic" | "private" | "upgrade" | "pro" | null; accessUntil: string; daysLeft: number; renewalRequestedAt: string | null; renewalMode: string };
+
+/** Back-office "block" writes this date. Anything before 2001 = blocked (no real access date is that old). */
+export const BLOCKED_UNTIL = "1970-01-02T00:00:00.000Z";
+const BLOCK_CUTOFF = Date.UTC(2001, 0, 1);
 
 export function accessOf(row: { plan?: string | null; tier?: string | null; access_until?: string | null; renewal_requested_at?: string | null; renewal_mode?: string | null }): Access {
   const until = row.access_until ? new Date(row.access_until).getTime() : Date.now() + 30 * 86400_000;
   const ms = until - Date.now();
-  const plan = row.plan === "paid" ? "paid" : "trial";
+  const blocked = until < BLOCK_CUTOFF;
+  const paid = row.plan === "paid" && ms > 0;
   return {
-    status: ms <= 0 ? "expired" : (plan as "trial" | "paid"),
-    plan,
-    tier: plan === "paid" ? ((row.tier as Access["tier"]) ?? "basic") : null,
+    status: blocked ? "expired" : paid ? "paid" : "free",
+    plan: paid ? "paid" : "free",
+    tier: paid ? ((row.tier as Access["tier"]) ?? "basic") : null,
     renewalMode: row.renewal_mode ?? "none",
     accessUntil: new Date(until).toISOString(),
     daysLeft: Math.max(0, Math.ceil(ms / 86400_000)),
@@ -78,7 +88,7 @@ export async function requireActive(): Promise<{ userId: string; access: Access;
   if (!s) return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers: { "Content-Type": "application/json" } });
   if (!s.consent) return consentRequired();
   if (s.access.status === "expired")
-    return new Response(JSON.stringify({ error: "expired", message: "תקופת הגישה שלך הסתיימה." }), { status: 402, headers: { "Content-Type": "application/json" } });
+    return new Response(JSON.stringify({ error: "expired", message: "הגישה לחשבון הזה נחסמה. אפשר לפנות לצוות." }), { status: 402, headers: { "Content-Type": "application/json" } });
   return s;
 }
 

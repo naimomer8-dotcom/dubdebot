@@ -106,7 +106,7 @@ export async function GET(req: Request) {
       const vars = {
         first_name: String(u?.full_name ?? "").split(" ")[0],
         app_url: app,
-        plans_url: `${app}/plans`,
+        plans_url: st.key === "x_d7" ? `${app}/chat` : `${app}/plans`, // DP4: the cancel message never links to the plans page
         year_end: date(u?.year_ends_at),
         trial_end: date(u?.access_until),
         days_left: String(left),
@@ -129,7 +129,7 @@ export async function GET(req: Request) {
         vars.top_tool = toolName(top);
       }
       const text = render(st.text, vars);
-      const r = await emit("journey", job.userId, { stage: job.stage, track: st.track, whatsapp_template: st.wa, email_subject: noAstral(render(st.subject, vars)), text, email_parts: emailParts(text), vars, transactional: !!st.transactional });
+      const r = await emit("journey", job.userId, { stage: job.stage, track: st.track, whatsapp_template: st.wa?.startsWith("dp4_") && process.env.DP4_WHATSAPP !== "1" ? "" : st.wa /* DP4 templates wait for Meta approval */, email_subject: noAstral(render(st.subject, vars)), text, email_parts: emailParts(text), vars, transactional: !!st.transactional });
       if (r.sent) ok++;
       else await supabase.from("journey_sends").update({ ok: false }).eq("user_id", job.userId).eq("stage", job.stage);
     }

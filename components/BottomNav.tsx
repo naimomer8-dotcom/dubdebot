@@ -3,12 +3,13 @@
 import Link from "next/link";
 import Icon, { type IconName } from "./Icon";
 
-type Tab = "home" | "chat" | "xray" | "money" | "courses";
+type Tab = "home" | "chat" | "tools" | "vault" | "courses";
+// KISS (30.11.2026): the same 5 places as the sidebar
 const TABS: { key: Tab; href: string; icon: IconName; label: string }[] = [
   { key: "home", href: "/home", icon: "home", label: "בית" },
   { key: "chat", href: "/chat", icon: "chat", label: "ניר" },
-  { key: "xray", href: "/xray", icon: "scan", label: "רנטגן" },
-  { key: "money", href: "/money", icon: "coin", label: "כסף" },
+  { key: "tools", href: "/rooms", icon: "spark", label: "כלים" },
+  { key: "vault", href: "/vault", icon: "vault", label: "התיק" },
   { key: "courses", href: "/courses", icon: "layers", label: "קורסים" },
 ];
 
@@ -51,7 +52,7 @@ export function MoreSheet({ open, onClose, onTools, onCall }: { open: boolean; o
             <span><b>כל הכלים</b><small>תחזית, תוכנית עבודה, תסריט מכירה ועוד</small></span>
           </button>
         )}
-        {item("/vault", "vault", "התיק העסקי שלי", "כל מה ששמרת מהשיחות")}
+        {item("/checkup", "target", "הצ׳קאפ העסקי 2027", "ציון לעסק ותוכנית לשנה הקרובה")}
         {item("/calc", "chart", "מחשבונים עסקיים", "נקודת איזון, תמחור, מע״מ")}
         {item("/plans", "gem", "המנוי שלי", "מסלולים, תשלום וחידוש")}
       </div>

@@ -26,7 +26,7 @@ export default async function PreviewPayments({ searchParams }: { searchParams: 
       refundAmount: status === "refunded" ? p.total : null, refundedAt: status === "refunded" ? iso(-2) : null, createdBy: "עומר",
     } as Payment;
   });
-  const users = Array.from({ length: 60 }, (_, i) => ({ id: `u${i}`, name: `משתמש ${i}`, email: `u${i}@example.com`, phone: "0500000000", createdAt: iso(-i * 0.5), plan: i < 9 ? "paid" : "trial", tier: i < 9 ? tiers[i] : null, billing: "onetime", accessUntil: iso(i < 9 ? 300 : 20), yearEndsAt: iso(300), renewalMode: "monthly69" }));
+  const users = Array.from({ length: 60 }, (_, i) => ({ id: `u${i}`, name: `משתמש ${i}`, email: `u${i}@example.com`, phone: "0500000000", createdAt: iso(-i * 0.5), plan: i < 9 ? "paid" : "free", tier: i < 9 ? tiers[i] : null, billing: "onetime", accessUntil: iso(i < 9 ? 300 : 20), yearEndsAt: iso(300), renewalMode: "monthly69" }));
   const data: PaymentsData = {
     payments,
     users,

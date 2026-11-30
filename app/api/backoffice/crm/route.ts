@@ -30,7 +30,7 @@ export async function GET() {
   const pastBuyers = new Set([...users.entries()].filter(([, u]) => hiddenFor(admin, u.paid_at)).map(([id]) => id));
   const rows = (leads ?? []).filter((l) => !(l.user_id && pastBuyers.has(l.user_id))).map((l) => {
     const u = l.user_id ? users.get(l.user_id) : undefined;
-    const status = !u ? "lead" : u.plan === "paid" ? "paid" : u.access_until && Date.parse(u.access_until) < now ? "expired" : "trial";
+    const status = !u ? "lead" : u.plan === "paid" && u.access_until && Date.parse(u.access_until) > now ? "paid" : u.access_until && Date.parse(u.access_until) < Date.UTC(2001, 0, 1) ? "expired" : "trial";
     return { ...l, user: u ? { status, tier: u.tier ? planById(u.tier)?.name ?? u.tier : null, signedUp: u.created_at } : null };
   });
   const leadIds = new Set(rows.map((l) => l.id));

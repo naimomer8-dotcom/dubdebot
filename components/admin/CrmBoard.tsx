@@ -15,7 +15,7 @@ type Act = { id: string; lead_id: string | null; user_id: string | null; admin_i
 type Admin = { id: string; display_name: string; username: string };
 type Sale = { id: string; user_id: string | null; customer_name: string; customer_phone: string | null; partner: string; product: string; amount_net: number; commission_pct: number; commission_amount: number; commission_paid: boolean; sold_at: string; admin_id: string | null; note: string | null };
 
-const USER_ST: Record<string, string> = { trial: "במתנה", paid: "משלם", expired: "חסום", lead: "ליד" };
+const USER_ST: Record<string, string> = { trial: "חינם", paid: "משלם", expired: "חסום", lead: "ליד" };
 const KIND_ICO: Record<string, string> = { note: "📝", call: "📞", status: "🔄", meeting: "📅", sale: "💰", assign: "👤" };
 const ils = (n: number) => `₪${Math.round(n).toLocaleString("he-IL")}`;
 const when = (s: string | null) => (s ? new Date(s).toLocaleString("he-IL", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "");

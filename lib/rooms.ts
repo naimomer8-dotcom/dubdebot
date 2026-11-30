@@ -64,6 +64,7 @@ export const ROOMS: Room[] = [
       { key: "target", icon: "target", title: "כמה צריך למכור?", desc: "כמה מכירות ופניות צריך בחודש כדי להגיע ליעד", action: { kind: "href", href: "/rooms/money/target" } },
       { key: "money", icon: "coin", title: "מצב הכסף שלי", desc: "שאלון קצר ותמונה ברורה של הכסף בעסק", action: { kind: "href", href: "/money" } },
       { key: "reports", icon: "file", title: "לבדוק דוח או תלוש", desc: "מעלים קובץ, ניר מסביר מה רואים בו", action: { kind: "tool", tool: "financials" } },
+      { key: "xray", icon: "scan", title: "רנטגן לעסק", desc: "12 השאלות שניר שואל כשהוא נכנס לעסק, וציון מ-100", action: { kind: "href", href: "/xray" } },
     ],
     courses: [110990, 116394],
     chips: ["לא נשאר לי כסף בסוף החודש", "אני לא יודע אם אני מרוויח", "אני לא בטוח שהמחיר שלי נכון", "יש לי חובות ואני לא יודע מאיפה להתחיל"],

@@ -22,7 +22,7 @@ const CONSENT_SRC: Record<string, string> = { signup: "בהרשמה", signup_cla
 type Lead = { id: string; user_id: string | null; meeting_type: string; full_name: string; phone: string; email: string | null; note: string | null; created_at: string; status: string };
 type Tab = "requests" | "all" | "trial" | "paid" | "expired" | "leads" | "bank";
 
-const STATUS: Record<Row["status"], string> = { trial: "מתנה 30 יום", paid: "מנוי שנתי", expired: "חסום" };
+const STATUS: Record<Row["status"], string> = { trial: "חינם", paid: "מנוי שנתי", expired: "חסום" };
 const d = (s: string | null) => (s ? new Date(s).toLocaleDateString("he-IL", { day: "2-digit", month: "2-digit", year: "2-digit" }) : "אין");
 const MEET: Record<string, string> = { renewal: "חידוש / מנוי", nir: "פגישה עם ניר", advisor: "פגישת יועץ" };
 
@@ -117,7 +117,7 @@ export default function AdminDashboard({ adminName, preview }: { adminName: stri
     window.location.href = "/admin/login";
   }
 
-  const TABS: [Tab, string][] = [["requests", "ביקשו להמשיך"], ["all", "כל המשתמשים"], ["trial", "במתנה"], ["paid", "משלמים"], ["expired", "חסומים"], ["leads", "כל הפניות"], ["bank", "מאגר תשובות"]];
+  const TABS: [Tab, string][] = [["requests", "ביקשו להמשיך"], ["all", "כל המשתמשים"], ["trial", "חינם"], ["paid", "משלמים"], ["expired", "חסומים"], ["leads", "כל הפניות"], ["bank", "מאגר תשובות"]];
 
   return (
     <>
@@ -141,7 +141,7 @@ export default function AdminDashboard({ adminName, preview }: { adminName: stri
       {!preview && <PromoSpend />}
 
       <section className="adm-stats">
-        {([["requests", "ממתינים לנציג", "cherry"], ["trial", "במנוי מתנה", ""], ["paid", "מנוי שנתי", "gold"], ["expired", "חסומים", ""], ["all", "סה״כ משתמשים", ""]] as [Tab, string, string][]).map(([k, label, tone]) => (
+        {([["requests", "ממתינים לנציג", "cherry"], ["trial", "חינם", ""], ["paid", "מנוי שנתי", "gold"], ["expired", "חסומים", ""], ["all", "סה״כ משתמשים", ""]] as [Tab, string, string][]).map(([k, label, tone]) => (
           <button key={k} className={`adm-stat glass edge ${tone} ${tab === k ? "on" : ""}`} onClick={() => setTab(k)}>
             <b className="num">{counts[k]}</b>
             <span>{label}</span>
@@ -217,7 +217,7 @@ export default function AdminDashboard({ adminName, preview }: { adminName: stri
                     : <span className="pill cherry" title="יראה את מסך האישור בכניסה הבאה">דיוור לא אושר</span>}
                   {r.money != null && <span className="pill money" title={r.moneyLevel ?? ""}>כסף {r.money}/100{r.moneyLevel ? ` · ${r.moneyLevel}` : ""}</span>}
                 </span>
-                <span>{r.status === "expired" ? `הסתיים ${d(r.accessUntil)}` : `עד ${d(r.accessUntil)} · ${r.daysLeft} ימים`}</span>
+                <span>{r.status === "expired" ? "חסום" : r.status === "trial" ? "פלטפורמה חינם, בלי הגבלת זמן" : `מנוי עד ${d(r.accessUntil)} · ${r.daysLeft} ימים`}</span>
                 <span className="muted">נרשם {d(r.createdAt)} · {r.conversations} שיחות · פעיל לאחרונה {d(r.lastActive)}</span>
                 <span className={r.cost30 >= 10 ? "adm-req" : "muted"}>שימוש 30 יום: {r.answers30} תשובות ({r.answersToday} היום) · עלות AI משוערת ₪{r.cost30.toFixed(2)}</span>
                 {r.paidAt && <span className="muted">שולם {d(r.paidAt)}{r.paidBy ? ` · סומן ע״י ${r.paidBy}` : ""}</span>}
@@ -255,8 +255,8 @@ export default function AdminDashboard({ adminName, preview }: { adminName: stri
             )}
             <p className="sub">
               {confirm.action === "paid"
-                ? `${confirm.row.name} יקבל את המסלול לשנה${confirm.row.status === "trial" ? ", החל מסוף חודש המתנה" : ""}. אחרי השנה: ₪69 + מע״מ לחודש אוטומטית.`
-                : `${confirm.row.name} יראה מיד את מסך "רוצה להמשיך?" ולא יוכל להשתמש בכלים.`}
+                ? `${confirm.row.name} יקבל את המסלול לשנה. אחרי השנה: ₪69 + מע״מ לחודש אוטומטית.`
+                : `${confirm.row.name} ייחסם מיד ולא יוכל להשתמש בפלטפורמה (גם בחלק החינמי). ביטול חסימה: "הארכה ב-30 יום".`}
             </p>
             <div style={{ display: "flex", gap: 10, marginTop: 18 }}>
               <button className={`btn ${confirm.action === "paid" ? "btn-primary" : "btn-glass danger"}`} disabled={!!busy} onClick={() => act(confirm.row, confirm.action)}>{busy ? "רגע…" : confirm.action === "paid" ? "כן, שולם" : "כן, לחסום"}</button>

@@ -1,6 +1,6 @@
 import { db } from "@/lib/supabase";
 import { getAdmin, hiddenFor, json } from "@/lib/adminAuth";
-import { accessOf } from "@/lib/session";
+import { accessOf, BLOCKED_UNTIL } from "@/lib/session";
 import { activateSubscription } from "@/lib/subscription";
 import { PLANS, type Billing, type Tier } from "@/lib/plans";
 import { moneyFromProfile } from "@/lib/money";
@@ -41,7 +41,7 @@ export async function GET() {
       email: u.email,
       phone: u.phone,
       createdAt: u.created_at,
-      status: a.status,
+      status: a.status === "free" ? "trial" : a.status,
       tier: a.tier,
       billing: u.billing,
       accessUntil: a.accessUntil,
@@ -96,7 +96,7 @@ export async function PATCH(req: Request) {
   } else if (action === "extend30") {
     patch = { access_until: new Date(current + 30 * DAY).toISOString() };
   } else if (action === "block") {
-    patch = { access_until: new Date(now - 1000).toISOString() };
+    patch = { access_until: BLOCKED_UNTIL };
   } else if (action === "clear_request") {
     patch = { renewal_requested_at: null };
   } else if (action === "note") {

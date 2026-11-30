@@ -9,7 +9,7 @@ import { ROOM_TOOLS, type ToolId } from "@/lib/roomTools";
 export default async function PreviewRooms({ searchParams }: { searchParams: Promise<{ r?: string; t?: string; step?: string; empty?: string }> }) {
   if (process.env.NODE_ENV === "production") notFound();
   const sp = await searchParams;
-  const user = { id: "preview", firstName: "מיכל", fullName: "מיכל כהן", phone: "0501234567", email: "michal@example.com", access: { status: "trial" as const, plan: "trial" as const, accessUntil: new Date(Date.now() + 20 * 864e5).toISOString(), daysLeft: 20, renewalRequestedAt: null, tier: null, renewalMode: "none" } };
+  const user = { id: "preview", firstName: "מיכל", fullName: "מיכל כהן", phone: "0501234567", email: "michal@example.com", access: { status: "free" as const, plan: "free" as const, accessUntil: new Date(Date.now() + 20 * 864e5).toISOString(), daysLeft: 20, renewalRequestedAt: null, tier: null, renewalMode: "none" } };
   if (sp.t && ROOM_TOOLS[sp.t]) return <RoomToolPage tool={sp.t as ToolId} user={user} conversations={[]} />;
   if (sp.r === "campaign") {
     const c = {

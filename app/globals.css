@@ -3339,3 +3339,4 @@ body:has(.pp) { background: #e9e5dd; }
 .ck-score-list li.ck-parthead::before{content:attr(data-part);position:absolute;top:-22px;inset-inline-start:0;font-size:12px;font-weight:800;color:#e2c68e;letter-spacing:.04em}
 .ck-personal{border-color:rgba(226,198,142,.35)}
 .lp-stations li.me b{background:transparent;border:1px solid #D6B56E;color:#D6B56E}
+.home-mission{color:inherit;text-decoration:none}.home-mission .home-go{display:inline-flex;align-items:center;justify-content:center}

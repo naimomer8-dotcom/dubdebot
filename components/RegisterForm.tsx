@@ -243,16 +243,16 @@ function ThankYou({ first, phone, onEnter }: { first: string; phone: string; onE
         <Mascot size={64} mood="wink" />
         <div>
           <h3 className="step-title">{first ? `${first}, אתה בפנים` : "אתה בפנים"}</h3>
-          <p className="step-sub">30 יום ייעוץ עסקי במתנה מתחילים עכשיו.</p>
+          <p className="step-sub">הפלטפורמה פתוחה לך בחינם, בלי הגבלת זמן.</p>
         </div>
       </div>
 
       <div className="ty-gift ty-onb">
         <span className="ty-tag">✓ ההרשמה הושלמה</span>
-        <h4 className="ty-title">30 יום ייעוץ עסקי + רבע שעה של הסבר אישי, במתנה</h4>
+        <h4 className="ty-title">הפלטפורמה בחינם + רבע שעה של הסבר אישי</h4>
         <ol className="ty-steps">
           <li className="done"><b className="num">1</b><span><strong>הייעוץ פתוח לך</strong><small>השיטה של ניר, 24/6, מתחילים עכשיו</small></span></li>
-          <li className="now"><b className="num">2</b><span><strong>רוצה לעבוד עם ניר ברצינות?</strong><small>מצטרפים כבר עכשיו, ממשיכים בלי הפסקה אחרי 30 הימים</small></span></li>
+          <li className="now"><b className="num">2</b><span><strong>רוצה לעבוד עם ניר ברצינות?</strong><small>הקורסים, הסדנה והזום החודשי עם ניר נמצאים במסלולים</small></span></li>
           <li><b className="num">3</b><span><strong>ורבע שעה של הסבר אישי במתנה</strong><small>בוחרים מתי נוח שנתקשר{phone ? <> · <bdi dir="ltr">{phone}</bdi></> : null}</small></span></li>
         </ol>
         <a className="btn btn-primary ty-buy" href="/plans">להצטרפות עכשיו · כל המסלולים <Icon name="arrow" size={18} className="ico-move" /></a>

@@ -31,7 +31,7 @@ const COMPARE: { label: string; on: Tier[] }[] = [
 const FAQ = [
   { q: "מה ההבדל בין תשלום אחד ל-12 תשלומים?", a: "באותו מסלול מקבלים בדיוק את אותו דבר. בתשלום אחד המחיר נמוך יותר (Platform Basic יוצא ₪229 לחודש במקום ₪299), וב-12 תשלומים מחלקים בכרטיס אשראי." },
   { q: "מה קורה אחרי השנה?", a: `המנוי ממשיך אוטומטית ב-${ils(RENEWAL_MONTHLY)} + מע״מ לחודש, בלי למלא פרטים או לסלוק מחדש. אפשר לבטל בכל רגע, והחיוב נעצר מהחודש הבא.` },
-  { q: "אני עדיין בחודש המתנה. אם אקנה עכשיו אפסיד ימים?", a: "לא. השנה מתחילה רק בסוף 30 ימי המתנה, כך שכל יום שנשאר לך נשמר." },
+  { q: "מה פתוח בחינם ומה במסלולים?", a: "הבוט, הרנטגן, הצ׳קאפ העסקי והתיק פתוחים לכולם בחינם, בלי הגבלת זמן. המסלולים מוסיפים את הקורסים, סדנת \"להעיר את הכסף שבך\" וזום חודשי עם ניר." },
   { q: "איך מקבלים את הקורסים?", a: "ברגע שהתשלום עובר, כל הקורסים נפתחים לך באופן אוטומטי במערכת הקורסים, עם אותו מייל שנרשמת איתו." },
   { q: "אפשר לשדרג בהמשך?", a: "כן. משלמים רק את ההפרש בין המסלולים, והשנה שלך ממשיכה מאותו תאריך." },
   { q: "המחירים כוללים מע״מ?", a: `המחירים מוצגים לפני מע״מ. בכל כרטיס מופיע גם הסכום הכולל עם ${Math.round(VAT * 100)}% מע״מ.` },
@@ -130,7 +130,7 @@ export default function PlansClient({ user, conversations, focus, offers = {}, a
           <b className="num">עכשיו מ-{ils(priceOf("basic", "onetime").perMonthNet)} לחודש</b>
           <small>מנוי שנתי* · + מע״מ</small>
         </div>
-        {trial && <p className="plans-note"><Icon name="clock" size={15} /> אתה בחודש המתנה ({user!.access.daysLeft} ימים נשארו). השנה מתחילה רק כשהמתנה נגמרת, אז לא מפסידים כלום.</p>}
+        {trial && <p className="plans-note"><Icon name="gem" size={15} /> הבוט, הרנטגן, הצ׳קאפ והתיק העסקי פתוחים לך בחינם, בלי הגבלת זמן. המסלולים מוסיפים קורסים, סדנה וזום חודשי עם ניר.</p>}
         {owned && (
           <p className="plans-note">
             <Icon name="gem" size={15} /> המסלול שלך: <b>{PLANS.find((p) => p.id === owned)?.name}</b>, עד {new Date(user!.access.accessUntil).toLocaleDateString("he-IL")}. בשדרוג משלמים רק את ההפרש.
@@ -296,7 +296,7 @@ export default function PlansClient({ user, conversations, focus, offers = {}, a
                 </dl>
               );
             })()}
-            <p className="buy-renew"><Icon name="clock" size={14} /> {trial ? "השנה מתחילה בסוף חודש המתנה. " : ""}אחרי השנה: {ils(RENEWAL_MONTHLY)} + מע״מ לחודש אוטומטית, ביטול בכל רגע.</p>
+            <p className="buy-renew"><Icon name="clock" size={14} /> אחרי השנה: {ils(RENEWAL_MONTHLY)} + מע״מ לחודש אוטומטית, ביטול בכל רגע.</p>
             {user && (
               <fieldset className="buy-inv">
                 <legend>פרטים לחשבונית</legend>
@@ -312,7 +312,7 @@ export default function PlansClient({ user, conversations, focus, offers = {}, a
             {user ? (
               <label className="buy-agree"><input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} /> קראתי ואני מסכים ל<Link href="/terms" target="_blank">תנאי השימוש</Link>, כולל החידוש החודשי אחרי השנה. ידוע לי ש<b>אפשר לבטל בתוך 14 יום</b>, בכפוף למדיניות הביטול שבתנאים.</label>
             ) : (
-              <p className="buy-renew">כדי לרכוש צריך חשבון. ההרשמה לוקחת 20 שניות ונותנת 30 יום במתנה.</p>
+              <p className="buy-renew">כדי לרכוש צריך חשבון. ההרשמה לוקחת 20 שניות, והפלטפורמה פתוחה לך בחינם.</p>
             )}
             {err && <p className="err" role="alert">{err}</p>}
             <div className="buy-actions">

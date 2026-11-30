@@ -158,3 +158,38 @@ export function RoomClient({ room, user, conversations }: { room: Room; user: Sh
     </div>
   );
 }
+
+/** "הכלים": the one place for every tool (KISS, 30.11.2026). The rooms are the only taxonomy. */
+export function ToolsHub({ user, conversations }: { user: ShellUser; conversations: ConvItem[] }) {
+  const [side, setSide] = useState(false);
+  return (
+    <div className="app home-app">
+      <Sidebar active="tools" conversations={conversations} user={user} open={side} onClose={() => setSide(false)} />
+      <main className="main home-main">
+        <div className="home room">
+          <header className="home-top">
+            <button className="icon-btn mobile-only home-ibtn" onClick={() => setSide(true)} aria-label="תפריט"><Icon name="menu" size={19} /></button>
+            <Link href="/home" className="room-back"><Icon name="arrow" size={18} /> חזרה לבית</Link>
+          </header>
+          <div className="room-head">
+            <span className="room-ico room-ico-lg" aria-hidden="true"><Icon name="spark" size={30} /></span>
+            <div>
+              <h1>הכלים</h1>
+              <p>בוחרים נושא, ובפנים יש כל מה שצריך: שאלה לניר, כלי מוכן ותוצר ששומרים בתיק.</p>
+            </div>
+          </div>
+          <Link className="home-card ck-home" href="/checkup">
+            <span className="ck-home-ring" aria-hidden>?<small>/10</small></span>
+            <span className="ck-home-txt">
+              <small>מתחילים כאן · כ-10 דקות</small>
+              <b>הצ׳קאפ העסקי 2027</b>
+              <span className="muted">ציון לעסק, כמה כסף בורח, ותוכנית כתובה לשנה הקרובה.</span>
+            </span>
+            <Icon name="arrowLeft" size={20} className="ico-move" />
+          </Link>
+          <RoomsGrid />
+        </div>
+      </main>
+    </div>
+  );
+}

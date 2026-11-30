@@ -79,12 +79,13 @@ export async function POST(req: Request) {
     return new Response(JSON.stringify({ error: "ai_budget", message: BUDGET_MESSAGE }), { status: 429, headers: { "Content-Type": "application/json" } });
   }
 
-  // daily caps per user (protects the budget). Trial: 30 messages / 5 voice answers a day. Paid: 100 / 60.
+  // daily caps per user (protects the budget). Free (forever): FREE_DAILY_MSGS (default 30) / 5 voice. Paid: 100 / 60.
   const capKey = `u:${userId}`;
-  const [chatCap, voiceCap] = paid ? [100, 60] : [30, 5];
+  const freeCap = Math.max(5, Number(process.env.FREE_DAILY_MSGS) || 30);
+  const [chatCap, voiceCap] = paid ? [100, 60] : [freeCap, 5];
   const [dayFull, voiceFull] = await Promise.all([limited(capKey, "chat", chatCap, 60 * 24), voice ? limited(capKey, "voice", voiceCap, 60 * 24) : Promise.resolve(false)]);
   if (dayFull || voiceFull) {
-    return new Response(JSON.stringify({ error: "daily_cap", message: voiceFull ? (paid ? "הגעת למכסת השיחות הקוליות להיום. נמשיך מחר – או בכתב בצ'אט." : "בתקופת ההתנסות יש 5 תשובות קוליות ביום. נמשיך בכתב בצ'אט, או מחר בקול 🙂") : paid ? "הגעת למכסת ההודעות להיום. נמשיך מחר 🙂" : "בתקופת ההתנסות יש 30 הודעות ביום, והגעת אליהן. נמשיך מחר 🔥" }), { status: 429, headers: { "Content-Type": "application/json" } });
+    return new Response(JSON.stringify({ error: "daily_cap", message: voiceFull ? (paid ? "הגעת למכסת השיחות הקוליות להיום. נמשיך מחר – או בכתב בצ'אט." : "בפלטפורמה החינמית יש 5 תשובות קוליות ביום. נמשיך בכתב בצ'אט, או מחר בקול 🙂") : paid ? "הגעת למכסת ההודעות להיום. נמשיך מחר 🙂" : `בפלטפורמה החינמית יש ${freeCap} הודעות ביום, והגעת אליהן. נמשיך מחר 🔥` }), { status: 429, headers: { "Content-Type": "application/json" } });
   }
   if (voice) void hit(capKey, "voice").catch(() => {});
 

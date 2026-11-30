@@ -21,7 +21,8 @@ export async function activateSubscription(opts: { userId: string; tier: Tier; b
   const now = Date.now();
   const isUpgrade = u.plan === "paid" && u.tier && TIER_RANK[opts.tier] > TIER_RANK[u.tier as Tier];
   const until = u.access_until ? new Date(u.access_until).getTime() : now;
-  const newUntil = isUpgrade ? until : Math.max(now, until) + YEAR;
+  // The platform is free (no gift month to wait out): a new subscription starts now; a paid renewal stacks on the current year.
+  const newUntil = isUpgrade ? until : (u.plan === "paid" ? Math.max(now, until) : now) + YEAR;
 
   const patch: Record<string, unknown> = {
     plan: "paid",

@@ -27,7 +27,7 @@ export default function PlatformPage({ signedIn }: { signedIn: boolean }) {
   const courses = LIBRARY.filter((c) => c.kind === "course" && !c.bonus);
   const bonus = LIBRARY.find((c) => c.bonus);
   const books = LIBRARY.filter((c) => c.kind === "book" && c.id !== 48020);
-  const cta = signedIn ? { href: "/plans", label: "לבחירת מסלול" } : { href: "/#signup", label: "להתחיל 30 יום במתנה" };
+  const cta = signedIn ? { href: "/plans", label: "לבחירת מסלול" } : { href: "/#signup", label: "להיכנס בחינם" };
 
   return (
     <>
@@ -256,8 +256,8 @@ export default function PlatformPage({ signedIn }: { signedIn: boolean }) {
             </div>
             <div className="steps3">
               {[
-                ["30 יום במתנה", "נרשמים בחצי דקה, בלי כרטיס אשראי, ומתחילים לעבוד עם דובדבוט כבר היום."],
-                ["בוחרים מסלול", "מתי שמתאים לך, בתוך חודש המתנה או אחריו. משלמים פעם אחת או ב-12 תשלומים."],
+                ["נכנסים בחינם", "נרשמים בחצי דקה, בלי כרטיס אשראי, ומתחילים לעבוד עם הבוט כבר היום. בלי הגבלת זמן."],
+                ["בוחרים מסלול", "מתי שמתאים לך. משלמים פעם אחת או ב-12 תשלומים."],
                 ["הכל נפתח מיד", "הקורסים, הספרים והכלים נפתחים תוך דקות, ואתה מוזמן לזום הקרוב ולסדנה \"להעיר את הכסף שבך\"."],
               ].map(([t, d], i) => (
                 <div className="step3 reveal" key={t} style={{ transitionDelay: `${i * 80}ms` }}>

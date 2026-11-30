@@ -1,6 +1,8 @@
 import { db } from "./supabase";
 
 /** Nir's own lines (from his quotes sheet + his lexicon). One per day, same for everyone that day. */
+import { currentMission } from "./missions";
+
 export const NIR_QUOTES = [
   "אסטרטגיה מנצחת טקטיקה. היום תעבוד שעה על העסק, לא בתוכו.",
   "הצלחה היא תיאום ציפיות בינך לבין עצמך.",
@@ -41,5 +43,12 @@ export async function homeState(userId: string) {
     { key: "wa", short: "קבוצה", title: "קבוצת העדכונים בוואטסאפ", sub: "קישורים, תזכורות וחומרים", done: has("wa_group_clicked") },
   ];
   const total = Number((xray?.meta as { total?: number } | null)?.total);
-  return { steps, xrayScore: Number.isFinite(total) ? total : null };
+  // KISS home (30.11.2026): this week's mission + the latest checkup score
+  const [{ data: ms }, { data: ck }] = await Promise.all([
+    db().from("journey_sends").select("stage").eq("user_id", userId).like("stage", "dp2:m%").limit(20),
+    db().from("checkup_results").select("total, token").eq("user_id", userId).eq("status", "done").order("finished_at", { ascending: false }).limit(1).maybeSingle(),
+  ]);
+  const mission = currentMission((ms ?? []).map((m) => m.stage as string));
+  const checkup = ck ? { total: Number(ck.total), token: String(ck.token) } : null;
+  return { steps, xrayScore: Number.isFinite(total) ? total : null, mission, checkup };
 }

@@ -5,7 +5,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Icon from "./Icon";
 import { Brand, GroupLogo } from "./BrandBar";
 import { ToolMode } from "@/lib/persona";
-import ToolsLauncher, { TOOL_COUNT } from "./ToolsLauncher";
 import BottomNav from "./BottomNav";
 import EventsPopup from "./EventsPopup";
 import { nextTier, planById } from "@/lib/plans";
@@ -24,7 +23,7 @@ export default function Sidebar({
   open,
   onClose,
 }: {
-  active: "home" | "chat" | "vault" | "plans" | "courses" | "money";
+  active: "home" | "chat" | "vault" | "plans" | "courses" | "money" | "tools";
   mode?: ToolMode;
   onTool?: (id: ToolMode) => void;
   conversations: ConvItem[];
@@ -42,7 +41,6 @@ export default function Sidebar({
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState("");
-  const [launcher, setLauncher] = useState(false);
   const [me, setMe] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
@@ -110,7 +108,7 @@ export default function Sidebar({
   const a = user.access;
   const myPlan = planById(a.tier);
   const up = nextTier(a.tier);
-  const planLine = a.plan === "paid" ? `${myPlan?.name ?? "מנוי פעיל"} · פעיל` : a.daysLeft <= 1 ? "מתנה · יום אחרון" : `מתנה · עוד ${a.daysLeft} ימים`;
+  const planLine = a.plan === "paid" ? `${myPlan?.name ?? "מנוי פעיל"} · פעיל` : "פלטפורמה חינם";
 
   const renderRow = (c: ConvItem) => {
     const m = menu?.id === c.id ? menu : null;
@@ -190,21 +188,14 @@ export default function Sidebar({
           )}
         </div>
 
+        {/* KISS (30.11.2026): 5 places. Every tool lives under "הכלים"; x-ray and money moved into the rooms. */}
         <nav aria-label="עמודים">
-          <Link className="side-link" href="/home" aria-current={active === "home" ? "true" : undefined}><Icon name="home" size={18} /> הבוקר שלך</Link>
+          <Link className="side-link" href="/home" aria-current={active === "home" ? "true" : undefined}><Icon name="home" size={18} /> בית</Link>
           <Link className="side-link" href="/chat" aria-current={active === "chat" && (!mode || mode === "chat") ? "true" : undefined}><Icon name="chat" size={18} /> שיחה עם ניר</Link>
-          <Link className="side-link" href="/xray"><Icon name="scan" size={18} /> רנטגן לעסק</Link>
-          <Link className="side-link" href="/vault" aria-current={active === "vault" ? "true" : undefined}><Icon name="vault" size={18} /> התיק העסקי שלי</Link>
-          <Link className="side-link" href="/money" aria-current={active === "money" ? "true" : undefined}><Icon name="coin" size={18} /> כסף <span className="new-tag">חדש</span></Link>
-          <Link className="side-link" href="/courses" aria-current={active === "courses" ? "true" : undefined}><Icon name="layers" size={18} /> הקורסים שלי</Link>
-          <Link className="side-link" href="/plans" aria-current={active === "plans" ? "true" : undefined}><Icon name="gem" size={18} /> מסלולים ומנוי</Link>
+          <Link className="side-link" href="/rooms" aria-current={active === "tools" ? "true" : undefined}><Icon name="spark" size={18} /> הכלים</Link>
+          <Link className="side-link" href="/vault" aria-current={active === "vault" ? "true" : undefined}><Icon name="vault" size={18} /> התיק שלי</Link>
+          <Link className="side-link" href="/courses" aria-current={active === "courses" ? "true" : undefined}><Icon name="layers" size={18} /> קורסים</Link>
         </nav>
-
-        <button className="side-tools" onClick={() => setLauncher(true)} aria-haspopup="dialog">
-          <span className="side-tools-ico"><Icon name="spark" size={18} /></span>
-          <span><b>כל הכלים</b><small>תחזית, תוכנית עבודה, תסריט מכירה ועוד</small></span>
-          <span className="side-tools-n num">{TOOL_COUNT}</span>
-        </button>
 
         <div className="side-label side-label-row">
           <span>השיחות שלי {convs.length > 0 && <small className="num">({convs.length})</small>}</span>
@@ -244,7 +235,7 @@ export default function Sidebar({
             <span className="avatar" aria-hidden="true">{user.firstName.slice(0, 1)}</span>
             <span style={{ minWidth: 0, flex: 1 }}>
               <b>{user.fullName}</b>
-              <small className={`plan-line ${a.plan !== "paid" && a.daysLeft <= 7 ? "warn" : ""}`}>{planLine}</small>
+              <small className={`plan-line `}>{planLine}</small>
             </span>
             <button className="icon-btn" onClick={() => setMe(!me)} aria-label="תפריט חשבון" aria-expanded={me}><Icon name="more" size={18} /></button>
             {me && (
@@ -260,7 +251,6 @@ export default function Sidebar({
         </div>
         {toast && <div className="side-toast" role="status">{toast}</div>}
       </aside>
-      <ToolsLauncher open={launcher} onClose={() => setLauncher(false)} onTool={tool} />
       <BottomNav active={active === "chat" && mode && mode !== "chat" ? undefined : active} />
       <EventsPopup />
     </>

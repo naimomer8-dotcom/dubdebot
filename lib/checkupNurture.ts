@@ -17,26 +17,31 @@ const H = 3600_000, D = 24 * H;
 
 export type CkStage = { key: string; after: number; wa: string; subject: string; email: string };
 
+/**
+ * DP4 (30.11.2026): value only. No plans link, no price. The bot works on the first move with them for free; day 9
+ * offers a free 15-minute call. WhatsApp templates ck4_* go out once Meta approved them (DP4_WHATSAPP=1);
+ * until then email only.
+ */
 export const CK_STAGES: CkStage[] = [
   {
-    key: "ck_d0", after: 2 * H, wa: "ck_d0",
+    key: "ck_d0", after: 2 * H, wa: "ck4_d0",
     subject: "התוכנית שלך ל-2027 מוכנה",
-    email: "{{first_name}}, ניר כאן. עברתי על הצ׳קאפ שלך.\nיצא לך {{score}}/10, והדליפה הכי גדולה אצלך היא {{weak}}.\nהתוכנית המלאה שלך ל-2027, כולל PDF להורדה:\n{{link}}\nתוכנית לא מבצעת את עצמה. מי שרוצה לבצע אותה איתי, צעד אחרי צעד, מצטרף לפלטפורמה:\n{{plans_url}}",
+    email: "{{first_name}}, ניר כאן. עברתי על הצ׳קאפ שלך.\nיצא לך {{score}}/10, והתחום הכי חלש אצלך הוא {{weak}}.\nהתוכנית המלאה שלך ל-2027, כולל PDF להורדה:\n{{link}}\nתוכנית לא מבצעת את עצמה. בפלטפורמה הבוט שלי עובד איתך על המהלך הראשון, בחינם:\n{{app_url}}/chat",
   },
   {
-    key: "ck_d2", after: 2 * D, wa: "ck_d2",
+    key: "ck_d2", after: 2 * D, wa: "ck4_d2",
     subject: "כמה עולה לך {{weak}}",
-    email: "{{first_name}}, שאלה אחת.\nלפי מה שמסרת בצ׳קאפ, {{weak}} עולה לך {{leak}}. כל חודש שעובר בלי לתקן, זה כסף שלא חוזר.\nבפלטפורמה הבוט שלי עובד איתך בדיוק על זה, 24/6, לפי השיטה שלי:\n{{plans_url}}",
+    email: "{{first_name}}, שאלה אחת.\nלפי מה שמסרת בצ׳קאפ, {{weak}} עולה לך {{leak}}.\nהשבוע תעשה דבר אחד: {{move}}.\nהבוט שלי יעזור לך לפרק את זה לצעדים, בחינם:\n{{app_url}}/chat",
   },
   {
-    key: "ck_d5", after: 5 * D, wa: "ck_d5",
+    key: "ck_d5", after: 5 * D, wa: "ck4_d5",
     subject: "התחלת את המהלך הראשון?",
-    email: "{{first_name}}, ניר כאן. המהלך הראשון בתוכנית שלך: {{move}}.\nהתחלת? אם לא, זה המקום שבו רוב בעלי העסקים נתקעים. לא בגלל ידע, בגלל ביצוע.\nמי שעובד איתי בפלטפורמה מקבל צעד אחרי צעד, ומישהו שמחזיק אותו לביצוע:\n{{plans_url}}",
+    email: "{{first_name}}, ניר כאן. המהלך הראשון בתוכנית שלך: {{move}}.\nהתחלת? אם לא, זה המקום שבו רוב בעלי העסקים נתקעים. לא בגלל ידע, בגלל ביצוע.\nטיפ אחד: תחסום שעה אחת ביומן השבוע רק בשביל המהלך הזה.\nהתוכנית שלך כאן:\n{{link}}",
   },
   {
-    key: "ck_d9", after: 9 * D, wa: "ck_d9",
-    subject: "2027 מתחילה עכשיו",
-    email: "{{first_name}}, זו ההודעה האחרונה שלי על הצ׳קאפ.\n2027 מתחילה בעוד כמה שבועות. העסקים שיגדלו בה הם אלה שהתחילו לתקן עכשיו.\nלהצטרפות לפלטפורמה:\n{{plans_url}}\nמעדיף לבנות את זה עם יועץ, אחד על אחד? בתוכנית שלך יש כפתור ״ליישם עם יועץ״:\n{{link}}",
+    key: "ck_d9", after: 9 * D, wa: "ck4_d9",
+    subject: "רוצה לעבור על התוכנית עם מישהו?",
+    email: "{{first_name}}, ניר כאן.\n2027 מתחילה בעוד כמה שבועות.\nרוצה לעבור על התוכנית שלך עם מישהו מהצוות שלי? רבע שעה בטלפון, בחינם.\nבתוכנית שלך יש כפתור ״ליישם עם יועץ״:\n{{link}}",
   },
 ];
 
@@ -55,7 +60,7 @@ function vars(r: Row) {
     leak: weakest && lk.per[weakest.id] ? `בערך ${nis(lk.per[weakest.id])} בחודש` : "כסף כל חודש",
     move: (r.report?.top3?.[0]?.action ?? "").replace(/[.\s]+$/, "").slice(0, 160) || "לבחור דבר אחד מהתוכנית ולהתחיל",
     link: `${app()}/checkup/r/${r.token}`,
-    plans_url: `${app()}/plans?src=checkup`,
+    app_url: app(),
   };
 }
 
@@ -94,6 +99,7 @@ export async function checkupNurtureTick(dry = false) {
     if (known.has(r.phone!)) continue;
     const { stage, skip } = due(r, sentBy.get(r.id) ?? new Set(), now);
     if (!stage) continue;
+    if (!r.email && process.env.DP4_WHATSAPP !== "1") continue; // no channel yet (email only until the ck4_* templates are approved)
     out.push(`${r.token.slice(0, 6)}:${stage.key}`);
     if (dry) continue;
     for (const k of skip) await supabase.from("checkup_sends").insert({ checkup_id: r.id, stage: k, ok: false });
@@ -105,7 +111,7 @@ export async function checkupNurtureTick(dry = false) {
       event: "checkup_nurture",
       at: new Date().toISOString(),
       contact: { first_name: v.first_name, phone: r.phone, email: r.email },
-      data: { stage: stage.key, whatsapp_template: stage.wa, email: !!r.email, email_subject: noAstral(render2(stage.subject, v)), email_parts: emailLines(text), vars: v },
+      data: { stage: stage.key, whatsapp_template: process.env.DP4_WHATSAPP === "1" ? stage.wa : "", email: !!r.email, email_subject: noAstral(render2(stage.subject, v)), email_parts: emailLines(text), vars: v },
     });
     const secret = process.env.AUTOMATION_SECRET || process.env.SESSION_SECRET || "";
     try {

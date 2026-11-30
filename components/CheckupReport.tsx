@@ -270,7 +270,7 @@ export default function CheckupReport({ token, loggedIn, name, profile, answers,
                 <Link className="btn btn-primary" href="/plans">למסלולים <Icon name="arrowLeft" size={16} /></Link>
                 <Link className="btn btn-glass" href="/chat">לעבוד על מהלך 1 עם הבוט</Link>
               </> : <>
-                <Link className="btn btn-primary" href="/?from=checkup#signup">30 יום ייעוץ עסקי במתנה <Icon name="arrowLeft" size={16} /></Link>
+                <Link className="btn btn-primary" href="/?from=checkup#signup">לפלטפורמה בחינם <Icon name="arrowLeft" size={16} /></Link>
                 <small>הבוט של ניר יעבוד איתך על התוכנית הזאת, צעד אחרי צעד.</small>
               </>}
             </div>

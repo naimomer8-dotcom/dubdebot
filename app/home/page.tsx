@@ -18,6 +18,6 @@ export default async function HomePage() {
   if (!shell) redirect("/");
   if (!shell.user.consent) return <ConsentGate firstName={shell.user.firstName} />;
   if (shell.user.access.status === "expired") return <ExpiredScreen user={shell.user} />;
-  const { steps, xrayScore } = await homeState(userId);
-  return <HomeClient user={shell.user} conversations={shell.conversations} steps={steps} xrayScore={xrayScore} quote={quoteOfDay()} webinarDate={nextWebinar()} />;
+  const { steps, xrayScore, mission, checkup } = await homeState(userId);
+  return <HomeClient user={shell.user} conversations={shell.conversations} steps={steps} xrayScore={xrayScore} mission={mission} checkup={checkup} quote={quoteOfDay()} webinarDate={nextWebinar()} />;
 }
