@@ -5,7 +5,7 @@ import { PLANS } from "@/lib/plans";
 import { refLink } from "@/lib/referral";
 import { alert } from "@/lib/alerts";
 import { TOOLS } from "@/lib/persona";
-import { dp2Live } from "@/lib/dp2";
+import { dp2Live, dp4WhatsApp } from "@/lib/dp2";
 import { webinarMoment, nextWebinar, webinarLabel, webinarLinks, WEBINAR_TIME, WEBINAR_WA_GROUP } from "@/lib/webinars";
 
 export const runtime = "nodejs";
@@ -129,7 +129,8 @@ export async function GET(req: Request) {
         vars.top_tool = toolName(top);
       }
       const text = render(st.text, vars);
-      const r = await emit("journey", job.userId, { stage: job.stage, track: st.track, whatsapp_template: st.wa?.startsWith("dp4_") && process.env.DP4_WHATSAPP !== "1" ? "" : st.wa /* DP4 templates wait for Meta approval */, email_subject: noAstral(render(st.subject, vars)), text, email_parts: emailParts(text), vars, transactional: !!st.transactional });
+      const r = await emit("journey", job.userId, { stage: job.stage, track: st.track, whatsapp_template: st.wa?.startsWith("dp4_") ? "" : st.wa /* dp4_* WhatsApp goes through the DP2 scenario below */, email_subject: noAstral(render(st.subject, vars)), text, email_parts: emailParts(text), vars, transactional: !!st.transactional });
+      if (st.wa?.startsWith("dp4_")) await dp4WhatsApp(job.userId, st.wa, job.stage);
       if (r.sent) ok++;
       else await supabase.from("journey_sends").update({ ok: false }).eq("user_id", job.userId).eq("stage", job.stage);
     }

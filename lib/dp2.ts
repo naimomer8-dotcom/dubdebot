@@ -183,3 +183,25 @@ export async function onLeadChange(p: { userId: string | null; leadId: string; s
     console.error("dp2 lead change", e);
   }
 }
+
+/** WhatsApp-only send of a DP4 template (dp4_x_d7, dp4_c_abandon…) through the DP2 scenario, which holds the dp4_* flow mapping.
+ *  Used by the old journeys cron so the Events scenario keeps handling email only. Never throws. */
+export async function dp4WhatsApp(userId: string, template: string, stage: string) {
+  if (!process.env.DP2_WEBHOOK_URL || process.env.DP4_WHATSAPP !== "1") return { sent: false, reason: "off" };
+  const contact = await contactOf(userId);
+  if (!contact?.phone) return { sent: false, reason: "no phone" };
+  const body = JSON.stringify({
+    event: "journey",
+    at: new Date().toISOString(),
+    app: app(),
+    contact,
+    data: { stage, track: "dp4", whatsapp_template: template, email: false, email_subject: "", text: "", email_parts: [], vars: { first_name: contact.first_name }, transactional: false },
+  });
+  const secret = process.env.AUTOMATION_SECRET || process.env.SESSION_SECRET || "";
+  try {
+    const r = await fetch(process.env.DP2_WEBHOOK_URL, { method: "POST", headers: { "Content-Type": "application/json", "X-Signature": createHmac("sha256", secret).update(body).digest("hex") }, body, signal: AbortSignal.timeout(8000) });
+    return { sent: r.ok };
+  } catch {
+    return { sent: false, reason: "network" };
+  }
+}
