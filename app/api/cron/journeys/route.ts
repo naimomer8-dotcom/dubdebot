@@ -1,6 +1,6 @@
 import { db } from "@/lib/supabase";
 import { emit } from "@/lib/automation";
-import { dueStage, emailParts, noAstral, render, type JourneyUser } from "@/lib/journeys";
+import { adSubject, sendsPaused, dueStage, emailParts, noAstral, render, type JourneyUser } from "@/lib/journeys";
 import { PLANS } from "@/lib/plans";
 import { refLink } from "@/lib/referral";
 import { alert } from "@/lib/alerts";
@@ -21,6 +21,7 @@ export async function GET(req: Request) {
   const secret = process.env.CRON_SECRET;
   if (!secret || req.headers.get("authorization") !== `Bearer ${secret}`) return new Response("unauthorized", { status: 401 });
   const dry = new URL(req.url).searchParams.get("dry") === "1";
+  if (sendsPaused() && !dry) return Response.json({ skipped: "SENDS_PAUSED" });
   if (!dry && !process.env.MAKE_EVENTS_WEBHOOK_URL) return Response.json({ error: "MAKE_EVENTS_WEBHOOK_URL not set – nothing sent" }, { status: 503 });
 
   const il = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Jerusalem", weekday: "short" }).format(new Date());
@@ -129,7 +130,7 @@ export async function GET(req: Request) {
         vars.top_tool = toolName(top);
       }
       const text = render(st.text, vars);
-      const r = await emit("journey", job.userId, { stage: job.stage, track: st.track, whatsapp_template: st.wa?.startsWith("dp4_") ? "" : st.wa /* dp4_* WhatsApp goes through the DP2 scenario below */, email_subject: noAstral(render(st.subject, vars)), text, email_parts: emailParts(text), vars, transactional: !!st.transactional });
+      const r = await emit("journey", job.userId, { stage: job.stage, track: st.track, whatsapp_template: st.transactional && !st.wa?.startsWith("dp4_") ? st.wa : "" /* marketing WhatsApp only through approved "פרסומת" templates (DP2 scenario) */, email_subject: adSubject(noAstral(render(st.subject, vars)), !!st.transactional), text, email_parts: emailParts(text), vars, transactional: !!st.transactional });
       if (st.wa?.startsWith("dp4_")) await dp4WhatsApp(job.userId, st.wa, job.stage);
       if (r.sent) ok++;
       else await supabase.from("journey_sends").update({ ok: false }).eq("user_id", job.userId).eq("stage", job.stage);

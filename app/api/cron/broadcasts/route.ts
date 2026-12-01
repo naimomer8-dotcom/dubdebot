@@ -1,7 +1,7 @@
 import { db } from "@/lib/supabase";
 import { emit } from "@/lib/automation";
 import { BROADCASTS } from "@/lib/broadcasts";
-import { emailParts, noAstral, render } from "@/lib/journeys";
+import { adSubject, emailParts, noAstral, render, sendsPaused } from "@/lib/journeys";
 
 export const runtime = "nodejs";
 export const maxDuration = 300;
@@ -16,6 +16,7 @@ export async function GET(req: Request) {
   const secret = process.env.CRON_SECRET;
   if (!secret || req.headers.get("authorization") !== `Bearer ${secret}`) return new Response("unauthorized", { status: 401 });
   const dry = new URL(req.url).searchParams.get("dry") === "1";
+  if (sendsPaused() && !dry) return Response.json({ skipped: "SENDS_PAUSED" });
   const day = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Jerusalem", weekday: "short" }).format(new Date());
   if (day === "Fri" || day === "Sat") return Response.json({ skipped: "shabbat" });
   const b = BROADCASTS.find((x) => x.approved && x.date === ilDate());
@@ -41,7 +42,7 @@ export async function GET(req: Request) {
       if (error) continue;
       const vars = { first_name: String(u.full_name ?? "").split(" ")[0], plans_url: `${app}${b.link}`, app_url: app };
       const text = render(b.text, vars);
-      const r = await emit("journey", u.id, { stage: b.key, track: "broadcast", whatsapp_template: "", email_subject: noAstral(render(b.subject, vars)), text, email_parts: emailParts(text), vars });
+      const r = await emit("journey", u.id, { stage: b.key, track: "broadcast", whatsapp_template: "", email_subject: adSubject(noAstral(render(b.subject, vars))), text, email_parts: emailParts(text), vars });
       if (r.sent) ok++;
       else await supabase.from("journey_sends").update({ ok: false }).eq("user_id", u.id).eq("stage", b.key);
     }

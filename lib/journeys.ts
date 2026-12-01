@@ -156,3 +156,12 @@ export function emailParts(text: string, max = 250, slots = 4): string[] {
   while (parts.length < slots) parts.push("");
   return parts.map((p) => p.replace(/^\n+|\n+$/g, "").slice(0, 255));
 }
+
+/** Israeli anti-spam law (סעיף 30א): every marketing message is marked "פרסומת" at the start of the subject. */
+export function adSubject(subject: string, transactional = false) {
+  const t = subject.trim();
+  return transactional || t.startsWith("פרסומת") ? t : `פרסומת: ${t}`;
+}
+
+/** Kill switch: SENDS_PAUSED=1 stops every customer-facing marketing message (WhatsApp + email) before anything is claimed. Team alerts keep working. */
+export const sendsPaused = () => process.env.SENDS_PAUSED === "1";

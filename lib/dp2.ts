@@ -2,7 +2,7 @@ import { createHmac } from "crypto";
 import { db } from "./supabase";
 import { contactOf } from "./automation";
 import { alert } from "./alerts";
-import { noAstral } from "./journeys";
+import { noAstral, sendsPaused } from "./journeys";
 import { nextSendable, render2, stage2, waTemplate } from "./journeys2";
 import { TOOLS } from "./persona";
 
@@ -89,6 +89,7 @@ type Extra = { meeting_when?: string; rep_name?: string; next_step?: string };
  */
 export async function sendDp2(userId: string, key: string, opts: { claim?: string; extra?: Extra; allowQuiet?: boolean } = {}) {
   if (!dp2On()) return { sent: false, reason: "off" };
+  if (sendsPaused()) return { sent: false, reason: "paused" };
   const st = stage2(key);
   if (!st) return { sent: false, reason: "no stage" };
   const supabase = db();
@@ -187,7 +188,7 @@ export async function onLeadChange(p: { userId: string | null; leadId: string; s
 /** WhatsApp-only send of a DP4 template (dp4_x_d7, dp4_c_abandon…) through the DP2 scenario, which holds the dp4_* flow mapping.
  *  Used by the old journeys cron so the Events scenario keeps handling email only. Never throws. */
 export async function dp4WhatsApp(userId: string, template: string, stage: string) {
-  if (!process.env.DP2_WEBHOOK_URL || process.env.DP4_WHATSAPP !== "1") return { sent: false, reason: "off" };
+  if (!process.env.DP2_WEBHOOK_URL || process.env.DP4_WHATSAPP !== "1" || sendsPaused()) return { sent: false, reason: "off" };
   const contact = await contactOf(userId);
   if (!contact?.phone) return { sent: false, reason: "no phone" };
   const body = JSON.stringify({

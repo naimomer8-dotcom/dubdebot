@@ -1,7 +1,7 @@
 import { createHmac } from "crypto";
 import { db } from "./supabase";
 import { alert } from "./alerts";
-import { noAstral } from "./journeys";
+import { adSubject, noAstral, sendsPaused } from "./journeys";
 import { isQuiet, isShabbat, render2 } from "./journeys2";
 import { emailLines } from "./dp2";
 import { leaks, nis, stationsIn, type Profile, type Report, type Scores } from "./checkup";
@@ -77,7 +77,7 @@ function due(r: Row, sent: Set<string>, now: number) {
 /** Called from the 10-minute tick. Returns what it did. */
 export async function checkupNurtureTick(dry = false) {
   const now = Date.now();
-  if (!nurtureOn() && !dry) return { skipped: "off" };
+  if ((!nurtureOn() || sendsPaused()) && !dry) return { skipped: "off" };
   if (isShabbat(now) || isQuiet(now)) return { skipped: "quiet/shabbat" };
   const supabase = db();
   const since = new Date(now - 12 * D).toISOString();
@@ -111,7 +111,7 @@ export async function checkupNurtureTick(dry = false) {
       event: "checkup_nurture",
       at: new Date().toISOString(),
       contact: { first_name: v.first_name, phone: r.phone, email: r.email },
-      data: { stage: stage.key, whatsapp_template: process.env.DP4_WHATSAPP === "1" ? stage.wa : "", email: !!r.email, email_subject: noAstral(render2(stage.subject, v)), email_parts: emailLines(text), vars: v },
+      data: { stage: stage.key, whatsapp_template: process.env.DP4_WHATSAPP === "1" ? stage.wa : "", email: !!r.email, email_subject: adSubject(noAstral(render2(stage.subject, v))), email_parts: emailLines(text), vars: v },
     });
     const secret = process.env.AUTOMATION_SECRET || process.env.SESSION_SECRET || "";
     try {

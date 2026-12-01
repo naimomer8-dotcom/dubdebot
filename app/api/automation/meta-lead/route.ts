@@ -2,7 +2,7 @@ import { createHmac, timingSafeEqual } from "crypto";
 import { db } from "@/lib/supabase";
 import { emit } from "@/lib/automation";
 import { cleanName, isEmail, normalizeIsraeliPhone } from "@/lib/validation";
-import { STAGES, render, emailParts, noAstral } from "@/lib/journeys";
+import { STAGES, render, emailParts, noAstral, adSubject, sendsPaused } from "@/lib/journeys";
 import { nextWebinar, webinarLabel, webinarLinks, WEBINAR_TIME, WEBINAR_WA_GROUP } from "@/lib/webinars";
 import { LEGACY_MARKETING_CONSENT_TEXT } from "@/lib/legal";
 import { openOnboardingLead } from "@/lib/crm";
@@ -93,7 +93,7 @@ export async function POST(req: Request) {
   const hour = Number(il.find((p) => p.type === "hour")?.value ?? 12);
   const shabbat = day === "Sat" || (day === "Fri" && hour >= 16);
   let welcomed = false;
-  if (consent && !shabbat) {
+  if (consent && !shabbat && !sendsPaused()) {
     const st = STAGES.find((s) => s.key === "t_d1_noq")!;
     const { error: claim } = await supabase.from("journey_sends").insert({ user_id: u.id, stage: st.key });
     if (!claim) {
@@ -102,7 +102,7 @@ export async function POST(req: Request) {
       const wLink = (await webinarLinks().catch(() => ({} as Record<string, string>)))[wDate];
       const vars = { first_name: fullName.split(" ")[0], app_url: app, plans_url: `${app}/plans`, webinar: webinarLabel(wDate), webinar_time: WEBINAR_TIME, webinar_url: wLink || `${app}/w`, wa_group: WEBINAR_WA_GROUP, webinar_next: webinarLabel(wDate) };
       const text = render(st.text, vars);
-      const r = await emit("journey", u.id, { stage: st.key, track: st.track, whatsapp_template: st.wa, email_subject: noAstral(render(st.subject, vars)), text, email_parts: emailParts(text), vars, transactional: false });
+      const r = await emit("journey", u.id, { stage: st.key, track: st.track, whatsapp_template: "" /* marketing WhatsApp paused until "פרסומת" templates */, email_subject: adSubject(noAstral(render(st.subject, vars))), text, email_parts: emailParts(text), vars, transactional: false });
       welcomed = !!r.sent;
       if (!r.sent) await supabase.from("journey_sends").update({ ok: false }).eq("user_id", u.id).eq("stage", st.key);
     }
