@@ -1,3 +1,4 @@
+import { BIZ } from "@/lib/business";
 import BrandBar from "@/components/BrandBar";
 
 export const metadata = { title: "מדיניות פרטיות | Duvdevani Platform" };
@@ -10,7 +11,7 @@ export default function Privacy() {
       <p><i>עודכן: נובמבר 2026</i></p>
 
       <h2>מי אנחנו</h2>
-      <p>Duvdevani Platform (הפלטפורמה להצלחה בעסקים) מופעלת על ידי קבוצת דובדבני – RND (ח.פ. 514686534), רחוב נגב 2, איירפורט סיטי (״אנחנו״). יצירת קשר בנושאי פרטיות: <a href="mailto:info@rnd.org.il">info@rnd.org.il</a>.</p>
+      <p>Duvdevani Platform (הפלטפורמה להצלחה בעסקים) מופעלת על ידי {BIZ.name} (ח.פ. {BIZ.hp}), {BIZ.address} (״אנחנו״). יצירת קשר בנושאי פרטיות: <a href="mailto:info@rnd.org.il">info@rnd.org.il</a> · טלפון <a href={BIZ.phoneHref}>{BIZ.phone}</a>.</p>
 
       <h2>איזה מידע אנחנו אוספים</h2>
       <ul>

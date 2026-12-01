@@ -1,4 +1,5 @@
 "use client";
+import { BIZ } from "@/lib/business";
 
 import Link from "next/link";
 import { PERSONAS, REP_NAME, repWhatsApp } from "@/lib/platform";
@@ -326,6 +327,13 @@ export default function PlansClient({ user, conversations, focus, offers = {}, a
     </div>
   );
 
+  const bizFooter = (
+    <footer className="plans-biz" style={{ textAlign: "center", fontSize: 12.5, opacity: 0.75, lineHeight: 1.7, padding: "28px 16px 40px" }}>
+      {BIZ.name} · ח.פ. {BIZ.hp} · {BIZ.address} · טלפון <a href={BIZ.phoneHref}>{BIZ.phone}</a> · <a href={`mailto:${BIZ.email}`}>{BIZ.email}</a>
+      <br />התשלום מתבצע בדף מאובטח של קארדקום (PCI DSS) · <Link href="/terms">תנאי שימוש ומדיניות ביטול</Link> · <Link href="/privacy">פרטיות</Link>
+    </footer>
+  );
+
   if (!user) {
     return (
       <>
@@ -336,7 +344,7 @@ export default function PlansClient({ user, conversations, focus, offers = {}, a
             <span />
             <Link href="/login" className="btn btn-glass btn-sm">כניסה</Link>
           </header>
-          <main className="xr-stage" style={{ display: "block" }}>{content}</main>
+          <main className="xr-stage" style={{ display: "block" }}>{content}{bizFooter}</main>
         </div>
         {modal}
       </>
@@ -357,7 +365,7 @@ export default function PlansClient({ user, conversations, focus, offers = {}, a
             </div>
             <div className="topbar-actions"><Link className="btn btn-glass btn-sm" href="/chat"><Icon name="chat" size={16} /> לשיחה</Link></div>
           </header>
-          <div className="plans-scroll">{content}</div>
+          <div className="plans-scroll">{content}{bizFooter}</div>
         </main>
       </div>
       {modal}

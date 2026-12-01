@@ -1,5 +1,6 @@
 "use client";
 
+import { BIZ } from "@/lib/business";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Brand, GroupLogo } from "./BrandBar";
@@ -230,7 +231,8 @@ export default function Landing() {
           <footer className="footer">
             <div className="footer-brand">
               <GroupLogo />
-              <span>© {new Date().getFullYear()} קבוצת דובדבני (RND)</span>
+              <span>© {new Date().getFullYear()} {BIZ.name} · ח.פ. {BIZ.hp}</span>
+              <span style={{ fontSize: 13 }}>{BIZ.address} · <a href={BIZ.phoneHref}>{BIZ.phone}</a></span>
             </div>
             <nav>
               <a href="/login">כניסה</a>

@@ -1,3 +1,4 @@
+import { BIZ } from "@/lib/business";
 import BrandBar from "@/components/BrandBar";
 
 export const metadata = { title: "הצהרת נגישות | Duvdevani Platform" };
@@ -24,7 +25,7 @@ export default function Accessibility() {
       <p>ייתכן שחלק מהתכנים, ובמיוחד סרטונים וקבצים שהועלו ממקורות חיצוניים, עדיין אינם נגישים במלואם. אנחנו ממשיכים לשפר.</p>
 
       <h2>נתקלתם בבעיה?</h2>
-      <p>נשמח לשמוע ולתקן. רכז הנגישות: צוות קבוצת דובדבני · מייל: <a href="mailto:info@rnd.org.il">info@rnd.org.il</a> · רחוב נגב 2, איירפורט סיטי. נשתדל לחזור אליכם בתוך 5 ימי עסקים.</p>
+      <p>נשמח לשמוע ולתקן. רכז הנגישות: צוות קבוצת דובדבני · מייל: <a href="mailto:info@rnd.org.il">info@rnd.org.il</a> · טלפון <a href={BIZ.phoneHref}>{BIZ.phone}</a> · {BIZ.address}. נשתדל לחזור אליכם בתוך 5 ימי עסקים.</p>
     </main>
   );
 }
