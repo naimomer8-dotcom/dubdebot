@@ -18,10 +18,10 @@ export async function capi(event: string, eventId: string, user: CapiUser, custo
 }
 
 /** Checkup funnel events: Nir's dataset (if its token is set) + Allmo's dataset (if META_CAPI_TOKEN_ALLMO is set). */
-export async function capiCheckup(event: string, eventId: string, user: CapiUser, custom: Record<string, unknown> = {}, sourceUrl?: string): Promise<void> {
+export async function capiCheckup(event: string, eventId: string, user: CapiUser, custom: Record<string, unknown> = {}, sourceUrl?: string, allmo = false): Promise<void> {
   await Promise.all([
     capiTo(PIXEL, process.env.META_CAPI_TOKEN, event, eventId, user, custom, sourceUrl),
-    capiTo(ALLMO_PIXEL, process.env.META_CAPI_TOKEN_ALLMO, event, eventId, user, custom, sourceUrl),
+    allmo ? capiTo(ALLMO_PIXEL, process.env.META_CAPI_TOKEN_ALLMO, event, eventId, user, custom, sourceUrl) : Promise.resolve(false),
   ]).catch(() => {});
 }
 

@@ -7,9 +7,15 @@ import Script from "next/script";
 /** Meta pixel (dataset "ניר דובדבני חברה's Pixel"). Browser events carry an eventID so the
  *  server copy (lib/metaCapi.ts) is deduplicated by Meta. Never sends personal data from the browser. */
 export const META_PIXEL_ID = process.env.NEXT_PUBLIC_META_PIXEL_ID || "454361155165301";
-/** Allmo's pixel: only on the checkup funnel (/checkup2027, /checkup, /checkup/r/...), never on the rest of the app. */
+/** Allmo's pixel: only for visitors who entered through Allmo's landing page (/checkup2027), and then
+ *  through the rest of that checkup visit (/checkup, /checkup/r/...). Organic /checkup visits never load it. */
 export const ALLMO_PIXEL_ID = process.env.NEXT_PUBLIC_ALLMO_PIXEL_ID || "2225058641556418";
 const isCheckup = (p: string | null) => !!p && (p === "/checkup2027" || p === "/checkup" || p.startsWith("/checkup/"));
+const ALLMO_KEY = "dd_partner";
+/** true when this browser session came in through Allmo's landing page */
+export function viaAllmo(): boolean {
+  try { return sessionStorage.getItem(ALLMO_KEY) === "allmo"; } catch { return false; }
+}
 
 type Fbq = (...args: unknown[]) => void;
 declare global {
@@ -34,7 +40,8 @@ export default function MetaPixel() {
     if (window.fbq && w.__fbFirst) window.fbq("track", "PageView");
     w.__fbFirst = true;
     // partner pixel joins only inside the checkup funnel; once initialised, fbq("track") reaches both pixels
-    if (ALLMO_PIXEL_ID && isCheckup(path) && !w.__fbAllmo) {
+    if (path === "/checkup2027") { try { sessionStorage.setItem(ALLMO_KEY, "allmo"); } catch {} }
+    if (ALLMO_PIXEL_ID && isCheckup(path) && (path === "/checkup2027" || viaAllmo()) && !w.__fbAllmo) {
       const go = () => {
         if (!window.fbq) return false;
         window.fbq("init", ALLMO_PIXEL_ID);

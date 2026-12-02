@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Icon from "./Icon";
-import { pixelTrack } from "./MetaPixel";
+import { pixelTrack, viaAllmo } from "./MetaPixel";
 import { Brand } from "./BrandBar";
 import { PART_LABEL, PROFILE, QUESTIONS, STATIONS, answerScore, grade, leaks, nis, partScores, reaction, type Profile, type Q, type StationId } from "@/lib/checkup";
 
@@ -108,7 +108,7 @@ export default function CheckupClient({ loggedIn, source = "app" }: { loggedIn: 
   const persist = useCallback((next: { step: number; profile: Profile; answers: Record<string, number> }, now = false) => {
     const go = async () => {
       try {
-        const r = await fetch("/api/checkup", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "progress", token, source, ...next }) });
+        const r = await fetch("/api/checkup", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "progress", token, source, partner: viaAllmo() ? "allmo" : null, ...next }) });
         const j = await r.json().catch(() => ({}));
         if (j.token) {
           if (!token) pixelTrack("InitiateCheckout", { content_name: "צ׳קאפ 2027" }, `start_${j.token}`);
@@ -168,7 +168,7 @@ export default function CheckupClient({ loggedIn, source = "app" }: { loggedIn: 
 
   async function saveContact(c: { name: string; phone: string }) {
     try {
-      const r = await fetch("/api/checkup", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "contact", token, source, step: stepNo(), profile, answers, contact: c }) });
+      const r = await fetch("/api/checkup", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "contact", token, source, partner: viaAllmo() ? "allmo" : null, step: stepNo(), profile, answers, contact: c }) });
       if (!r.ok) return false;
       if (token) pixelTrack("Lead", { content_name: "צ׳קאפ 2027", status: "midway" }, `lead_${token}`);
       setPre(c);
@@ -184,7 +184,7 @@ export default function CheckupClient({ loggedIn, source = "app" }: { loggedIn: 
     let n = 0;
     const t = setInterval(() => { n = Math.min(BUILD.length - 1, n + 1); setBuildLine(n); tick(500 + n * 60, 0.08, 0.03); }, 2300);
     try {
-      const r = await fetch("/api/checkup", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "finish", token, source, step: PROFILE.length + QUESTIONS.length, profile, answers, contact }) });
+      const r = await fetch("/api/checkup", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "finish", token, source, partner: viaAllmo() ? "allmo" : null, step: PROFILE.length + QUESTIONS.length, profile, answers, contact }) });
       const j = await r.json().catch(() => ({}));
       clearInterval(t);
       if (!r.ok || !j.token) throw new Error(j.error ?? "fail");

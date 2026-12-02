@@ -74,6 +74,7 @@ export async function POST(req: Request) {
   const step = Math.max(0, Math.min(99, Number(body.step) || 0));
   const now = new Date().toISOString();
   const source = typeof body.source === "string" ? body.source.slice(0, 40) : null;
+  const allmo = body.partner === "allmo"; // came through Allmo's landing page → their dataset gets the server events
 
   let token: string | null = okToken(body.token) ? body.token : null;
   let row: { id: string; status: string; user_id: string | null; lead_id: string | null } | null = null;
@@ -110,7 +111,7 @@ export async function POST(req: Request) {
     await supabase.from("checkup_results").update({ full_name: name, phone }).eq("id", row.id);
     const contact = { full_name: name, phone, email: null };
     const leadId = await ensureLead(row.id, row.lead_id, userId, contact, source, "באמצע הצ׳קאפ האישי והעסקי 2027. אם לא יסיים: להתקשר, לעזור להשלים (רבע שעה עם יועץ).");
-    await capiCheckup("Lead", `lead_${token}`, { phone, userId: userId ?? undefined, ...capiCtx(req) }, { content_name: "צ׳קאפ 2027", status: "midway", source }, `${APP}/checkup`);
+    await capiCheckup("Lead", `lead_${token}`, { phone, userId: userId ?? undefined, ...capiCtx(req) }, { content_name: "צ׳קאפ 2027", status: "midway", source }, `${APP}/checkup`, allmo);
     if (leadId) await logActivity({ leadId, userId, adminId: null, kind: "note", body: `התחיל צ׳קאפ אישי ועסקי 2027 ושמר התקדמות (שלב ${step}). אם לא יסיים תוך יום: להתקשר ולהשלים איתו.`, contact, sync: "onboarding_opened", status: "new" });
     return NextResponse.json({ ok: true, token });
   }
@@ -185,8 +186,8 @@ export async function POST(req: Request) {
     await supabase.from("leads").update({ summary: `צ׳קאפ 2027: ${total}/10 (עסקי ${ps.biz} · אישי ${ps.me}) · מסלול: ${track} · ${report.headline}\nמהלך 1: ${report.top3[0]?.title ?? ""} · מהלך 2: ${report.top3[1]?.title ?? ""} · מהלך 3: ${report.top3[2]?.title ?? ""}\n${link}`, updated_at: now }).eq("id", leadId);
   }
   const cu = { email: contact.email, phone: contact.phone, userId: userId ?? undefined, ...capiCtx(req) };
-  await capiCheckup("Lead", `lead_${token}`, cu, { content_name: "צ׳קאפ 2027", status: "done", source }, `${APP}/checkup`);
-  await capiCheckup("CompleteRegistration", `done_${token}`, cu, { content_name: "צ׳קאפ 2027", value: 0, currency: "ILS", source }, `${APP}/checkup`);
+  await capiCheckup("Lead", `lead_${token}`, cu, { content_name: "צ׳קאפ 2027", status: "done", source }, `${APP}/checkup`, allmo);
+  await capiCheckup("CompleteRegistration", `done_${token}`, cu, { content_name: "צ׳קאפ 2027", value: 0, currency: "ILS", source }, `${APP}/checkup`, allmo);
   await alert(`checkup:${token}`, `צ׳קאפ חדש: ${contact.full_name ?? ""} · ${total}/10`, [`${contact.full_name ?? ""} · ${contact.phone ?? ""}`, `${g.word}. עסקי ${ps.biz} · אישי ${ps.me}. חולשות: ${weak.map((w) => w.label).join(", ")}`, `מסלול: ${track}`, link], 1).catch(() => {});
 
   return NextResponse.json({ ok: true, token, total });
