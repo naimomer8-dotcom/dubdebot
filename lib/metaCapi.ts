@@ -10,9 +10,23 @@ const sha = (v: string) => createHash("sha256").update(v.trim().toLowerCase()).d
 
 export type CapiUser = { email?: string | null; phone?: string | null; userId?: string; ip?: string | null; ua?: string | null; fbc?: string | null; fbp?: string | null };
 
+/** Partner pixel for the checkup campaign run by Allmo (their ad account). Token lives only in Vercel. */
+export const ALLMO_PIXEL = process.env.NEXT_PUBLIC_ALLMO_PIXEL_ID || "2225058641556418";
+
 export async function capi(event: string, eventId: string, user: CapiUser, custom: Record<string, unknown> = {}, sourceUrl?: string): Promise<boolean> {
-  const token = process.env.META_CAPI_TOKEN;
-  if (!token) return false;
+  return capiTo(PIXEL, process.env.META_CAPI_TOKEN, event, eventId, user, custom, sourceUrl);
+}
+
+/** Checkup funnel events: Nir's dataset (if its token is set) + Allmo's dataset (if META_CAPI_TOKEN_ALLMO is set). */
+export async function capiCheckup(event: string, eventId: string, user: CapiUser, custom: Record<string, unknown> = {}, sourceUrl?: string): Promise<void> {
+  await Promise.all([
+    capiTo(PIXEL, process.env.META_CAPI_TOKEN, event, eventId, user, custom, sourceUrl),
+    capiTo(ALLMO_PIXEL, process.env.META_CAPI_TOKEN_ALLMO, event, eventId, user, custom, sourceUrl),
+  ]).catch(() => {});
+}
+
+async function capiTo(pixel: string, token: string | undefined, event: string, eventId: string, user: CapiUser, custom: Record<string, unknown>, sourceUrl?: string): Promise<boolean> {
+  if (!token || !pixel) return false;
   const ud: Record<string, unknown> = {};
   if (user.email) ud.em = [sha(user.email)];
   if (user.phone) ud.ph = [sha(String(user.phone).replace(/\D/g, "").replace(/^0/, "972"))];
@@ -26,7 +40,7 @@ export async function capi(event: string, eventId: string, user: CapiUser, custo
     ...(process.env.META_CAPI_TEST_CODE ? { test_event_code: process.env.META_CAPI_TEST_CODE } : {}),
   };
   try {
-    const r = await fetch(`https://graph.facebook.com/v21.0/${PIXEL}/events?access_token=${encodeURIComponent(token)}`, {
+    const r = await fetch(`https://graph.facebook.com/v21.0/${pixel}/events?access_token=${encodeURIComponent(token)}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),

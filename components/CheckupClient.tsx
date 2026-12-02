@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Icon from "./Icon";
+import { pixelTrack } from "./MetaPixel";
 import { Brand } from "./BrandBar";
 import { PART_LABEL, PROFILE, QUESTIONS, STATIONS, answerScore, grade, leaks, nis, partScores, reaction, type Profile, type Q, type StationId } from "@/lib/checkup";
 
@@ -110,6 +111,7 @@ export default function CheckupClient({ loggedIn, source = "app" }: { loggedIn: 
         const r = await fetch("/api/checkup", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "progress", token, source, ...next }) });
         const j = await r.json().catch(() => ({}));
         if (j.token) {
+          if (!token) pixelTrack("InitiateCheckout", { content_name: "צ׳קאפ 2027" }, `start_${j.token}`);
           setToken(j.token);
           try { localStorage.setItem(LS, JSON.stringify({ token: j.token, ...next })); } catch {}
         }
@@ -168,6 +170,7 @@ export default function CheckupClient({ loggedIn, source = "app" }: { loggedIn: 
     try {
       const r = await fetch("/api/checkup", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "contact", token, source, step: stepNo(), profile, answers, contact: c }) });
       if (!r.ok) return false;
+      if (token) pixelTrack("Lead", { content_name: "צ׳קאפ 2027", status: "midway" }, `lead_${token}`);
       setPre(c);
       chime();
       setSIdx(sIdx + 1); setQIdx(0); setPhase("station");
@@ -185,6 +188,8 @@ export default function CheckupClient({ loggedIn, source = "app" }: { loggedIn: 
       const j = await r.json().catch(() => ({}));
       clearInterval(t);
       if (!r.ok || !j.token) throw new Error(j.error ?? "fail");
+      pixelTrack("Lead", { content_name: "צ׳קאפ 2027", status: "done" }, `lead_${j.token}`);
+      pixelTrack("CompleteRegistration", { content_name: "צ׳קאפ 2027", value: 0, currency: "ILS" }, `done_${j.token}`);
       setBuildLine(BUILD.length);
       chime();
       try { localStorage.removeItem(LS); } catch {}

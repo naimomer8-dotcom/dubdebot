@@ -8,9 +8,9 @@ export const metadata: Metadata = {
   openGraph: { title: "כמה אתה והעסק שלך מוכנים ל-2027?", description: "צ׳קאפ אישי ועסקי + תוכנית ל-2027 במתנה מניר דובדבני.", locale: "he_IL", type: "website" },
 };
 
-const GO = "/checkup?src=meta";
-
-export default function Checkup2027() {
+export default async function Checkup2027({ searchParams }: { searchParams: Promise<{ src?: string }> }) {
+  const { src } = await searchParams;
+  const GO = `/checkup?src=${(src ?? "meta").replace(/[^a-z0-9_-]/gi, "").slice(0, 40) || "meta"}`;
   return (
     <div className="lp">
       <header className="lp-top">

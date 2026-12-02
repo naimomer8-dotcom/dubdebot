@@ -7,6 +7,9 @@ import Script from "next/script";
 /** Meta pixel (dataset "ניר דובדבני חברה's Pixel"). Browser events carry an eventID so the
  *  server copy (lib/metaCapi.ts) is deduplicated by Meta. Never sends personal data from the browser. */
 export const META_PIXEL_ID = process.env.NEXT_PUBLIC_META_PIXEL_ID || "454361155165301";
+/** Allmo's pixel: only on the checkup funnel (/checkup2027, /checkup, /checkup/r/...), never on the rest of the app. */
+export const ALLMO_PIXEL_ID = process.env.NEXT_PUBLIC_ALLMO_PIXEL_ID || "2225058641556418";
+const isCheckup = (p: string | null) => !!p && (p === "/checkup2027" || p === "/checkup" || p.startsWith("/checkup/"));
 
 type Fbq = (...args: unknown[]) => void;
 declare global {
@@ -27,8 +30,20 @@ export default function MetaPixel() {
   const path = usePathname();
   // one PageView per client-side navigation (the base snippet sends the first one)
   useEffect(() => {
-    if (window.fbq && (window as unknown as { __fbFirst?: boolean }).__fbFirst) window.fbq("track", "PageView");
-    (window as unknown as { __fbFirst?: boolean }).__fbFirst = true;
+    const w = window as unknown as { __fbFirst?: boolean; __fbAllmo?: boolean };
+    if (window.fbq && w.__fbFirst) window.fbq("track", "PageView");
+    w.__fbFirst = true;
+    // partner pixel joins only inside the checkup funnel; once initialised, fbq("track") reaches both pixels
+    if (ALLMO_PIXEL_ID && isCheckup(path) && !w.__fbAllmo) {
+      const go = () => {
+        if (!window.fbq) return false;
+        window.fbq("init", ALLMO_PIXEL_ID);
+        window.fbq("trackSingle", ALLMO_PIXEL_ID, "PageView");
+        w.__fbAllmo = true;
+        return true;
+      };
+      if (!go()) { const t = setInterval(() => { if (go()) clearInterval(t); }, 300); setTimeout(() => clearInterval(t), 8000); }
+    }
   }, [path]);
   if (!META_PIXEL_ID) return null;
   return (
