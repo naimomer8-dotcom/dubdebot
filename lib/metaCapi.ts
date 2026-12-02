@@ -10,7 +10,7 @@ const sha = (v: string) => createHash("sha256").update(v.trim().toLowerCase()).d
 
 export type CapiUser = { email?: string | null; phone?: string | null; userId?: string; ip?: string | null; ua?: string | null; fbc?: string | null; fbp?: string | null };
 
-/** Partner pixel for the checkup campaign run by Allmo (their ad account). Token lives only in Vercel. */
+/** Partner pixel for the checkup campaign run by Allmo (their ad account). Token lives only in Vercel: META_CAPI_TOKEN_ALLMO (Production, added 2.12.2026). */
 export const ALLMO_PIXEL = process.env.NEXT_PUBLIC_ALLMO_PIXEL_ID || "2225058641556418";
 
 export async function capi(event: string, eventId: string, user: CapiUser, custom: Record<string, unknown> = {}, sourceUrl?: string): Promise<boolean> {
