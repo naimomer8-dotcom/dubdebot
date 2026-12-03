@@ -74,7 +74,7 @@ export async function POST(req: Request) {
   const step = Math.max(0, Math.min(99, Number(body.step) || 0));
   const now = new Date().toISOString();
   const source = typeof body.source === "string" ? body.source.slice(0, 40) : null;
-  const allmo = body.partner === "allmo"; // came through Allmo's landing page → their dataset gets the server events
+  const allmo = body.partner === "allmo" || source === "allmo"; // came through Allmo's landing page → their dataset gets the server events
 
   let token: string | null = okToken(body.token) ? body.token : null;
   let row: { id: string; status: string; user_id: string | null; lead_id: string | null } | null = null;
@@ -90,6 +90,8 @@ export async function POST(req: Request) {
     const { data, error } = await supabase.from("checkup_results").insert({ token, user_id: userId, step, profile, answers, source }).select("id, status, user_id, lead_id").single();
     if (error || !data) return NextResponse.json({ ok: false }, { status: 500 });
     row = data;
+    // server copy of the browser InitiateCheckout (same event_id start_<token>)
+    await capiCheckup("InitiateCheckout", `start_${token}`, { userId: userId ?? undefined, ...capiCtx(req) }, { content_name: "צ׳קאפ 2027", source }, `${APP}/checkup`, allmo);
     if (userId) {
       const { data: u } = await supabase.from("users").select("full_name, phone, email").eq("id", userId).maybeSingle();
       const leadId = await openOnboardingLead({ userId, fullName: (u?.full_name as string) ?? "", phone: (u?.phone as string) ?? null, email: (u?.email as string) ?? null, source: "checkup" }).catch(() => null);
@@ -135,7 +137,9 @@ export async function POST(req: Request) {
   if (row.status === "done") return NextResponse.json({ ok: true, token, done: true });
 
   // ---------- finish ----------
-  const { data: saved } = await supabase.from("checkup_results").select("profile, answers").eq("id", row.id).single();
+  const { data: saved } = await supabase.from("checkup_results").select("profile, answers, phone").eq("id", row.id).single();
+  // Lead is sent once: at the midway contact. Only someone who skipped it (a logged-in member) gets Lead here.
+  const leadSentBefore = !!saved?.phone;
   const allAnswers = { ...((saved?.answers ?? {}) as Record<string, number>), ...answers };
   const allProfile = { ...((saved?.profile ?? {}) as Profile), ...profile };
   if (QUESTIONS.some((q) => allAnswers[q.id] === undefined)) return NextResponse.json({ error: "incomplete" }, { status: 400 });
@@ -186,9 +190,9 @@ export async function POST(req: Request) {
     await supabase.from("leads").update({ summary: `צ׳קאפ 2027: ${total}/10 (עסקי ${ps.biz} · אישי ${ps.me}) · מסלול: ${track} · ${report.headline}\nמהלך 1: ${report.top3[0]?.title ?? ""} · מהלך 2: ${report.top3[1]?.title ?? ""} · מהלך 3: ${report.top3[2]?.title ?? ""}\n${link}`, updated_at: now }).eq("id", leadId);
   }
   const cu = { email: contact.email, phone: contact.phone, userId: userId ?? undefined, ...capiCtx(req) };
-  await capiCheckup("Lead", `lead_${token}`, cu, { content_name: "צ׳קאפ 2027", status: "done", source }, `${APP}/checkup`, allmo);
+  if (!leadSentBefore) await capiCheckup("Lead", `lead_${token}`, cu, { content_name: "צ׳קאפ 2027", status: "done", source }, `${APP}/checkup`, allmo);
   await capiCheckup("CompleteRegistration", `done_${token}`, cu, { content_name: "צ׳קאפ 2027", value: 0, currency: "ILS", source }, `${APP}/checkup`, allmo);
   await alert(`checkup:${token}`, `צ׳קאפ חדש: ${contact.full_name ?? ""} · ${total}/10`, [`${contact.full_name ?? ""} · ${contact.phone ?? ""}`, `${g.word}. עסקי ${ps.biz} · אישי ${ps.me}. חולשות: ${weak.map((w) => w.label).join(", ")}`, `מסלול: ${track}`, link], 1).catch(() => {});
 
-  return NextResponse.json({ ok: true, token, total });
+  return NextResponse.json({ ok: true, token, total, lead: !leadSentBefore });
 }

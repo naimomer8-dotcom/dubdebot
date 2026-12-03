@@ -188,7 +188,7 @@ export default function CheckupClient({ loggedIn, source = "app" }: { loggedIn: 
       const j = await r.json().catch(() => ({}));
       clearInterval(t);
       if (!r.ok || !j.token) throw new Error(j.error ?? "fail");
-      pixelTrack("Lead", { content_name: "צ׳קאפ 2027", status: "done" }, `lead_${j.token}`);
+      if (j.lead) pixelTrack("Lead", { content_name: "צ׳קאפ 2027", status: "done" }, `lead_${j.token}`);
       pixelTrack("CompleteRegistration", { content_name: "צ׳קאפ 2027", value: 0, currency: "ILS" }, `done_${j.token}`);
       setBuildLine(BUILD.length);
       chime();

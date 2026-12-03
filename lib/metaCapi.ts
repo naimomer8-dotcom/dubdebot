@@ -18,11 +18,13 @@ export async function capi(event: string, eventId: string, user: CapiUser, custo
 }
 
 /** Checkup funnel events: Nir's dataset (if its token is set) + Allmo's dataset (if META_CAPI_TOKEN_ALLMO is set). */
-export async function capiCheckup(event: string, eventId: string, user: CapiUser, custom: Record<string, unknown> = {}, sourceUrl?: string, allmo = false): Promise<void> {
-  await Promise.all([
-    capiTo(PIXEL, process.env.META_CAPI_TOKEN, event, eventId, user, custom, sourceUrl),
+export async function capiCheckup(event: string, eventId: string, user: CapiUser, custom: Record<string, unknown> = {}, sourceUrl?: string, allmo = false, opts: { nir?: boolean } = {}): Promise<{ nir: boolean; allmo: boolean }> {
+  if (allmo && !process.env.META_CAPI_TOKEN_ALLMO) console.error("capi allmo: META_CAPI_TOKEN_ALLMO missing in this deployment");
+  const [n, a] = await Promise.all([
+    opts.nir === false ? Promise.resolve(false) : capiTo(PIXEL, process.env.META_CAPI_TOKEN, event, eventId, user, custom, sourceUrl),
     allmo ? capiTo(ALLMO_PIXEL, process.env.META_CAPI_TOKEN_ALLMO, event, eventId, user, custom, sourceUrl) : Promise.resolve(false),
-  ]).catch(() => {});
+  ]).catch(() => [false, false]);
+  return { nir: n, allmo: a };
 }
 
 async function capiTo(pixel: string, token: string | undefined, event: string, eventId: string, user: CapiUser, custom: Record<string, unknown>, sourceUrl?: string): Promise<boolean> {
@@ -46,8 +48,14 @@ async function capiTo(pixel: string, token: string | undefined, event: string, e
       body: JSON.stringify(body),
       signal: AbortSignal.timeout(4000),
     });
+    if (!r.ok) {
+      // log Meta's error (no token, no personal data) so a failing dataset shows up in Vercel logs
+      const err = await r.json().catch(() => ({}));
+      console.error(`capi ${pixel} ${event} failed ${r.status}`, JSON.stringify((err as { error?: unknown }).error ?? {}).slice(0, 400));
+    }
     return r.ok;
-  } catch {
+  } catch (e) {
+    console.error(`capi ${pixel} ${event} error`, (e as Error).message);
     return false;
   }
 }

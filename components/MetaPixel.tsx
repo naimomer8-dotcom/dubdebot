@@ -37,20 +37,25 @@ export default function MetaPixel() {
   // one PageView per client-side navigation (the base snippet sends the first one)
   useEffect(() => {
     const w = window as unknown as { __fbFirst?: boolean; __fbAllmo?: boolean };
-    if (window.fbq && w.__fbFirst) window.fbq("track", "PageView");
-    w.__fbFirst = true;
-    // partner pixel joins only inside the checkup funnel; once initialised, fbq("track") reaches both pixels
     if (path === "/checkup2027") { try { sessionStorage.setItem(ALLMO_KEY, "allmo"); } catch {} }
-    if (ALLMO_PIXEL_ID && isCheckup(path) && (path === "/checkup2027" || viaAllmo()) && !w.__fbAllmo) {
-      const go = () => {
-        if (!window.fbq) return false;
-        window.fbq("init", ALLMO_PIXEL_ID);
-        window.fbq("trackSingle", ALLMO_PIXEL_ID, "PageView");
-        w.__fbAllmo = true;
-        return true;
-      };
-      if (!go()) { const t = setInterval(() => { if (go()) clearInterval(t); }, 300); setTimeout(() => clearInterval(t), 8000); }
+    const allmo = !!ALLMO_PIXEL_ID && isCheckup(path) && (path === "/checkup2027" || viaAllmo());
+    // later navigations: Nir's PageView only to Nir (Allmo gets its own, deduplicated copy below)
+    if (window.fbq && w.__fbFirst) {
+      if (w.__fbAllmo) window.fbq("trackSingle", META_PIXEL_ID, "PageView");
+      else window.fbq("track", "PageView");
     }
+    w.__fbFirst = true;
+    if (!allmo) return;
+    // Allmo: browser PageView with an eventID + the same event from the server (/api/px), one per page
+    const eventId = `pv_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`;
+    const go = () => {
+      if (!window.fbq) return false;
+      if (!w.__fbAllmo) { window.fbq("init", ALLMO_PIXEL_ID); w.__fbAllmo = true; }
+      window.fbq("trackSingle", ALLMO_PIXEL_ID, "PageView", {}, { eventID: eventId });
+      return true;
+    };
+    if (!go()) { const t = setInterval(() => { if (go()) clearInterval(t); }, 300); setTimeout(() => clearInterval(t), 8000); }
+    fetch("/api/px", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ eventId, path }), keepalive: true }).catch(() => {});
   }, [path]);
   if (!META_PIXEL_ID) return null;
   return (
