@@ -12,9 +12,49 @@ export const META_PIXEL_ID = process.env.NEXT_PUBLIC_META_PIXEL_ID || "454361155
 export const ALLMO_PIXEL_ID = process.env.NEXT_PUBLIC_ALLMO_PIXEL_ID || "2225058641556418";
 const isCheckup = (p: string | null) => !!p && (p === "/checkup2027" || p === "/checkup" || p.startsWith("/checkup/"));
 const ALLMO_KEY = "dd_partner";
-/** true when this browser session came in through Allmo's landing page */
+const DAY = 86400;
+
+function getCookie(n: string): string | null {
+  try { return document.cookie.match(new RegExp(`(?:^|; )${n}=([^;]+)`))?.[1] ?? null; } catch { return null; }
+}
+function setCookie(n: string, v: string, days: number) {
+  try { document.cookie = `${n}=${v}; Max-Age=${days * DAY}; Path=/; SameSite=Lax${location.protocol === "https:" ? "; Secure" : ""}`; } catch {}
+}
+
+/** true when this browser came in through Allmo's landing page in the last 30 days, and has not since
+ *  come back through one of Nir's own organic links (those reset the mark to "nir"). */
 export function viaAllmo(): boolean {
+  const c = getCookie(ALLMO_KEY);
+  if (c) return c === "allmo";
   try { return sessionStorage.getItem(ALLMO_KEY) === "allmo"; } catch { return false; }
+}
+
+/** Click id, browser id and our own stable visitor id, read for the server copy of an event. */
+export function trackIds(): { fbc: string | null; fbp: string | null; vid: string | null } {
+  return { fbc: getCookie("_fbc"), fbp: getCookie("_fbp"), vid: getCookie("dd_vid") };
+}
+
+/**
+ * Runs inline before the pixel loads, so the cookies already exist when fbevents.js reads them and when the
+ * first server event goes out:
+ *  - _fbc from ?fbclid (Meta's format fb.1.<ms>.<fbclid>), 90 days; _fbp if the browser has none yet
+ *  - dd_vid: our visitor id, 1 year, sent as external_id from the browser and the server
+ *  - dd_partner: "allmo" for 30 days on Allmo's landing page; Nir's organic links (utm_medium=organic)
+ *    set it back to "nir", so his leads count only under him
+ */
+const ID_BOOT = `(function(){try{var d=document,l=location,q=new URLSearchParams(l.search),S=l.protocol==='https:'?'; Secure':'',D=86400;
+function g(n){var m=d.cookie.match(new RegExp('(?:^|; )'+n+'=([^;]+)'));return m?m[1]:null}
+function s(n,v,days){d.cookie=n+'='+v+'; Max-Age='+(days*D)+'; Path=/; SameSite=Lax'+S}
+var now=Date.now(),c=q.get('fbclid');
+if(c&&!(g('_fbc')||'').endsWith('.'+c))s('_fbc','fb.1.'+now+'.'+c,90);
+if(!g('_fbp'))s('_fbp','fb.1.'+now+'.'+Math.floor(1e9+Math.random()*9e9),90);
+if(!g('dd_vid'))s('dd_vid','v'+now.toString(36)+Math.random().toString(36).slice(2,12),365);
+if(l.pathname==='/checkup2027'||q.get('src')==='allmo')s('${ALLMO_KEY}','allmo',30);
+else if(q.get('utm_medium')==='organic')s('${ALLMO_KEY}','nir',30);
+window.__ddVid=g('dd_vid');}catch(e){}})();`;
+/** same as ID_BOOT, for the first client effect (it can run before the inline script) */
+function bootIds() {
+  try { new Function(ID_BOOT)(); } catch {}
 }
 
 type Fbq = (...args: unknown[]) => void;
@@ -37,7 +77,8 @@ export default function MetaPixel() {
   // one PageView per client-side navigation (the base snippet sends the first one)
   useEffect(() => {
     const w = window as unknown as { __fbFirst?: boolean; __fbAllmo?: boolean };
-    if (path === "/checkup2027") { try { sessionStorage.setItem(ALLMO_KEY, "allmo"); } catch {} }
+    bootIds();
+    if (path === "/checkup2027") { setCookie(ALLMO_KEY, "allmo", 30); try { sessionStorage.setItem(ALLMO_KEY, "allmo"); } catch {} }
     const allmo = !!ALLMO_PIXEL_ID && isCheckup(path) && (path === "/checkup2027" || viaAllmo());
     // later navigations: Nir's PageView only to Nir (Allmo gets its own, deduplicated copy below)
     if (window.fbq && w.__fbFirst) {
@@ -50,16 +91,16 @@ export default function MetaPixel() {
     const eventId = `pv_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`;
     const go = () => {
       if (!window.fbq) return false;
-      if (!w.__fbAllmo) { window.fbq("init", ALLMO_PIXEL_ID); w.__fbAllmo = true; }
+      if (!w.__fbAllmo) { const vid = getCookie("dd_vid"); window.fbq("init", ALLMO_PIXEL_ID, vid ? { external_id: vid } : {}); w.__fbAllmo = true; }
       window.fbq("trackSingle", ALLMO_PIXEL_ID, "PageView", {}, { eventID: eventId });
       return true;
     };
     if (!go()) { const t = setInterval(() => { if (go()) clearInterval(t); }, 300); setTimeout(() => clearInterval(t), 8000); }
-    fetch("/api/px", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ eventId, path }), keepalive: true }).catch(() => {});
+    fetch("/api/px", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ eventId, path, ...trackIds() }), keepalive: true }).catch(() => {});
   }, [path]);
   if (!META_PIXEL_ID) return null;
   return (
-    <Script id="meta-pixel" strategy="afterInteractive">{`!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','${META_PIXEL_ID}');fbq('track','PageView');`}</Script>
+    <Script id="meta-pixel" strategy="afterInteractive">{`${ID_BOOT}!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','${META_PIXEL_ID}',window.__ddVid?{external_id:window.__ddVid}:{});fbq('track','PageView');`}</Script>
   );
 }
 

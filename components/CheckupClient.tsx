@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Icon from "./Icon";
-import { pixelTrack, viaAllmo } from "./MetaPixel";
+import { pixelTrack, trackIds, viaAllmo } from "./MetaPixel";
 import { Brand } from "./BrandBar";
 import { PART_LABEL, PROFILE, QUESTIONS, STATIONS, answerScore, grade, leaks, nis, partScores, reaction, type Profile, type Q, type StationId } from "@/lib/checkup";
 
@@ -19,8 +19,8 @@ const BIZ_END = STATIONS.filter((s) => s.part === "biz").length - 1;
    (Nir opens each station, interactive answers, live dashboard) → unlock gate → plan
    ========================================================================== */
 
-type Phase = "intro" | "profile" | "station" | "ask" | "cleared" | "save" | "gate" | "build";
-type Saved = { token: string; step: number; profile: Profile; answers: Record<string, number> } | null;
+type Phase = "intro" | "details" | "profile" | "station" | "ask" | "cleared" | "save" | "gate" | "build";
+type Saved = { token: string; step: number; profile: Profile; answers: Record<string, number>; pre?: { name: string; phone: string } } | null;
 const LS = "dd_checkup_v2";
 const BUILD = [`קורא את ${QUESTIONS.length} התשובות שלך`, "מדרג כל פרמטר מ-1 עד 10", "מאתר את 3 הדליפות הגדולות", "בונה 4 רבעונים ל-2027", "בונה תוכנית אישית: בית, משכנתא, נדל״ן ופרישה", "ניר חותם על התוכנית"];
 
@@ -56,7 +56,7 @@ function ambient(on: boolean) {
 
 const scoreColor = (s: number) => (s >= 8 ? "#8fd9b4" : s >= 6 ? "#e2c68e" : s >= 4 ? "#f0a96a" : "#ff8d8d");
 
-export default function CheckupClient({ loggedIn, source = "app" }: { loggedIn: boolean; source?: string }) {
+export default function CheckupClient({ loggedIn, source = "app", autostart = false }: { loggedIn: boolean; source?: string; autostart?: boolean }) {
   const router = useRouter();
   const [phase, setPhase] = useState<Phase>("intro");
   const [pIdx, setPIdx] = useState(0);
@@ -97,44 +97,57 @@ export default function CheckupClient({ loggedIn, source = "app" }: { loggedIn: 
 
   useEffect(() => { window.scrollTo({ top: 0, behavior: "smooth" }); }, [phase, qIdx, pIdx, sIdx]);
 
-  // resume from this browser
+  // resume from this browser. From the ad landing page (?go=1) skip the intro: straight to the details form, or back to where they stopped
+  const booted = useRef(false);
   useEffect(() => {
+    let s: Saved = null;
     try {
       const raw = localStorage.getItem(LS);
-      if (raw) { const s = JSON.parse(raw) as Saved; if (s?.token && s.step > 0) setResume(s); }
+      if (raw) { const v = JSON.parse(raw) as Saved; if (v?.token && (v.step > 0 || v.pre?.phone)) s = v; }
     } catch {}
+    if (s) setResume(s);
+    if (autostart && !booted.current) {
+      booted.current = true;
+      if (s) resumeFrom(s); else setPhase(loggedIn ? "profile" : "details");
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const persist = useCallback((next: { step: number; profile: Profile; answers: Record<string, number> }, now = false) => {
     const go = async () => {
       try {
-        const r = await fetch("/api/checkup", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "progress", token, source, partner: viaAllmo() ? "allmo" : null, ...next }) });
+        const r = await fetch("/api/checkup", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "progress", token, source, partner: viaAllmo() ? "allmo" : null, ...trackIds(), ...next }) });
         const j = await r.json().catch(() => ({}));
         if (j.token) {
           if (!token) pixelTrack("InitiateCheckout", { content_name: "צ׳קאפ 2027" }, `start_${j.token}`);
           setToken(j.token);
-          try { localStorage.setItem(LS, JSON.stringify({ token: j.token, ...next })); } catch {}
+          try { localStorage.setItem(LS, JSON.stringify({ token: j.token, ...next, pre })); } catch {}
         }
       } catch {}
     };
     if (saveT.current) clearTimeout(saveT.current);
     if (now) void go(); else saveT.current = setTimeout(go, 500);
-  }, [token, source]);
+  }, [token, source, pre]);
 
   const stepNo = () => PROFILE.length + Object.keys(answers).length;
 
+  function resumeFrom(r: NonNullable<Saved>) {
+    setToken(r.token); setProfile(r.profile ?? {}); setAnswers(r.answers ?? {});
+    if (r.pre?.phone) { setPre(r.pre); setSaved(true); }
+    else if (!loggedIn) { setPhase("details"); return; }
+    const ans = r.answers ?? {};
+    const firstOpen = QUESTIONS.findIndex((x) => ans[x.id] === undefined);
+    if (Object.keys(r.profile ?? {}).length < PROFILE.length) { setPIdx(Object.keys(r.profile ?? {}).length); setPhase("profile"); return; }
+    if (firstOpen === -1) { setPhase("gate"); return; }
+    const st = STATIONS.findIndex((s) => s.id === QUESTIONS[firstOpen].station);
+    setSIdx(st); setQIdx(QUESTIONS.filter((x) => x.station === STATIONS[st].id).findIndex((x) => x.id === QUESTIONS[firstOpen].id)); setPhase("station");
+  }
+
   function start(fromResume = false) {
     tick(440, 0.2, 0.04); buzz(20);
-    if (fromResume && resume) {
-      setToken(resume.token); setProfile(resume.profile); setAnswers(resume.answers);
-      const firstOpen = QUESTIONS.findIndex((x) => resume.answers[x.id] === undefined);
-      if (Object.keys(resume.profile).length < PROFILE.length) { setPIdx(Object.keys(resume.profile).length); setPhase("profile"); return; }
-      if (firstOpen === -1) { setPhase("gate"); return; }
-      const st = STATIONS.findIndex((s) => s.id === QUESTIONS[firstOpen].station);
-      setSIdx(st); setQIdx(QUESTIONS.filter((x) => x.station === STATIONS[st].id).findIndex((x) => x.id === QUESTIONS[firstOpen].id)); setPhase("station");
-      return;
-    }
-    setPhase("profile");
+    if (fromResume && resume) { resumeFrom(resume); return; }
+    // details first: everyone who starts is a lead the team can call (members are already known)
+    setPhase(loggedIn || pre.phone ? "profile" : "details");
   }
 
   function pickProfile(v: string) {
@@ -166,14 +179,19 @@ export default function CheckupClient({ loggedIn, source = "app" }: { loggedIn: 
     else { persist({ step: stepNo(), profile, answers }, true); setPhase("gate"); }
   }
 
+  /** the details form before the first question: creates the checkup + the CRM lead, fires Lead (browser + server, one event_id) */
   async function saveContact(c: { name: string; phone: string }) {
     try {
-      const r = await fetch("/api/checkup", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "contact", token, source, partner: viaAllmo() ? "allmo" : null, step: stepNo(), profile, answers, contact: c }) });
-      if (!r.ok) return false;
-      if (token) pixelTrack("Lead", { content_name: "צ׳קאפ 2027", status: "midway" }, `lead_${token}`);
-      setPre(c);
+      const r = await fetch("/api/checkup", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "contact", token, source, partner: viaAllmo() ? "allmo" : null, ...trackIds(), step: stepNo(), profile, answers, contact: c }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.token) return false;
+      if (!token) pixelTrack("InitiateCheckout", { content_name: "צ׳קאפ 2027" }, `start_${j.token}`);
+      pixelTrack("Lead", { content_name: "צ׳קאפ 2027", status: "start" }, `lead_${j.token}`);
+      setToken(j.token);
+      setPre(c); setSaved(true);
+      try { localStorage.setItem(LS, JSON.stringify({ token: j.token, step: stepNo(), profile, answers, pre: c })); } catch {}
       chime();
-      setSIdx(sIdx + 1); setQIdx(0); setPhase("station");
+      setPhase("profile");
       return true;
     } catch { return false; }
   }
@@ -184,7 +202,7 @@ export default function CheckupClient({ loggedIn, source = "app" }: { loggedIn: 
     let n = 0;
     const t = setInterval(() => { n = Math.min(BUILD.length - 1, n + 1); setBuildLine(n); tick(500 + n * 60, 0.08, 0.03); }, 2300);
     try {
-      const r = await fetch("/api/checkup", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "finish", token, source, partner: viaAllmo() ? "allmo" : null, step: PROFILE.length + QUESTIONS.length, profile, answers, contact }) });
+      const r = await fetch("/api/checkup", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "finish", token, source, partner: viaAllmo() ? "allmo" : null, ...trackIds(), step: PROFILE.length + QUESTIONS.length, profile, answers, contact }) });
       const j = await r.json().catch(() => ({}));
       clearInterval(t);
       if (!r.ok || !j.token) throw new Error(j.error ?? "fail");
@@ -282,6 +300,7 @@ export default function CheckupClient({ loggedIn, source = "app" }: { loggedIn: 
         </main>
       )}
 
+      {phase === "details" && <Details onSave={saveContact} />}
       {phase === "save" && <SaveProgress leakTotal={leak.total} onSave={saveContact} onSkip={() => { setSIdx(sIdx + 1); setQIdx(0); setPhase("station"); }} />}
       {phase === "gate" && <Gate pre={pre} total={liveTotal} live={live} leakTotal={leak.total} loggedIn={loggedIn} err={err} onSubmit={finish} />}
 
@@ -579,6 +598,31 @@ function Dial({ unit, max, scale, initial, onDone }: { unit: string; max: number
   );
 }
 
+/* ============================ details (before the first question) ============================ */
+function Details({ onSave }: { onSave: (c: { name: string; phone: string }) => Promise<boolean> }) {
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [bad, setBad] = useState(false);
+  return (
+    <main className="cx-stage cx-gate">
+      <section className="cx-gate-score cx-enter">
+        <p className="cx-kicker">לפני שמתחילים</p>
+        <h2 className="cx-h2 big">למי לבנות את התוכנית?</h2>
+        <p className="cx-lede sm">שם וטלפון, ומתחילים. {NS} תחנות, כ-10 דקות. בסוף מקבלים ציון לעסק ולחיים, משוב, ותוכנית עסקית ואישית ל-2027. התשובות נשמרות תוך כדי, ואם משהו יקטע אותך, נחזור אליך להשלים ביחד.</p>
+      </section>
+      <form className="cx-card cx-gate-form cx-enter" style={{ animationDelay: "120ms" }} onSubmit={async (e) => { e.preventDefault(); setBusy(true); setBad(false); const ok = await onSave({ name, phone }); setBusy(false); if (!ok) setBad(true); }}>
+        <h3>הצ׳קאפ שלך</h3>
+        <label><span>שם מלא</span><input required value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" autoFocus /></label>
+        <label><span>טלפון נייד</span><input required inputMode="tel" dir="ltr" value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" placeholder="05X-XXXXXXX" /></label>
+        {bad && <p className="cx-err" role="alert">צריך שם וטלפון נייד תקין.</p>}
+        <button className="cx-cta" disabled={busy}><span>{busy ? "רגע..." : "מתחילים את הצ׳קאפ"}</span><Icon name="arrowLeft" size={18} /></button>
+        <p className="cx-help">במתנה. בלי כרטיס אשראי. יועץ מהצוות של ניר יחזור אליך לעבור על התוכנית.</p>
+      </form>
+    </main>
+  );
+}
+
 /* ============================ save progress (midway) ============================ */
 function SaveProgress({ leakTotal, onSave, onSkip }: { leakTotal: number; onSave: (c: { name: string; phone: string }) => Promise<boolean>; onSkip: () => void }) {
   const [name, setName] = useState("");
@@ -632,8 +676,10 @@ function Gate({ pre, total, live, leakTotal, loggedIn, err, onSubmit }: { pre: {
         <h3>כמעט שם. למי התוכנית?</h3>
         <p>ניר בונה לך עכשיו תוכנית עסקית ואישית ל-2027. היא תיפתח כאן, עם PDF להורדה.</p>
         {!loggedIn && <>
-          <label><span>שם מלא</span><input required value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" /></label>
-          <label><span>טלפון נייד</span><input required inputMode="tel" dir="ltr" value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" placeholder="05X-XXXXXXX" /></label>
+          {!pre.phone && <>
+            <label><span>שם מלא</span><input required value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" /></label>
+            <label><span>טלפון נייד</span><input required inputMode="tel" dir="ltr" value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" placeholder="05X-XXXXXXX" /></label>
+          </>}
           <label><span>מייל</span><input type="email" dir="ltr" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" /></label>
           <label className="cx-check"><input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} /><span>אני מאשר/ת לקבל מניר דובדבני תכנים והצעות בוואטסאפ ובמייל. אפשר להסיר בכל רגע.</span></label>
         </>}
