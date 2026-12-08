@@ -12,6 +12,6 @@ export async function POST(req: Request) {
   const path = String(body.path ?? "");
   if (!/^pv_[A-Za-z0-9_-]{8,40}$/.test(eventId)) return NextResponse.json({ error: "bad id" }, { status: 400 });
   if (!(path === "/checkup2027" || path === "/checkup" || path.startsWith("/checkup/"))) return NextResponse.json({ error: "bad path" }, { status: 400 });
-  const r = await capiCheckup("PageView", eventId, { ...capiCtx(req) }, {}, `${APP}${path}`, true, { nir: false });
+  const r = await capiCheckup("PageView", eventId, { ...capiCtx(req, body) }, {}, `${APP}${path}`, true, { nir: false });
   return NextResponse.json({ ok: true, allmo: r.allmo });
 }

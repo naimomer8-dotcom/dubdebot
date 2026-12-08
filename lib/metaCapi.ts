@@ -8,7 +8,7 @@ import { createHash } from "crypto";
 const PIXEL = process.env.NEXT_PUBLIC_META_PIXEL_ID || "454361155165301";
 const sha = (v: string) => createHash("sha256").update(v.trim().toLowerCase()).digest("hex");
 
-export type CapiUser = { email?: string | null; phone?: string | null; userId?: string; ip?: string | null; ua?: string | null; fbc?: string | null; fbp?: string | null };
+export type CapiUser = { email?: string | null; phone?: string | null; name?: string | null; userId?: string; vid?: string | null; ip?: string | null; ua?: string | null; fbc?: string | null; fbp?: string | null };
 
 /** Partner pixel for the checkup campaign run by Allmo (their ad account). Token lives only in Vercel: META_CAPI_TOKEN_ALLMO (Production, added 2.12.2026). */
 export const ALLMO_PIXEL = process.env.NEXT_PUBLIC_ALLMO_PIXEL_ID || "2225058641556418";
@@ -32,7 +32,15 @@ async function capiTo(pixel: string, token: string | undefined, event: string, e
   const ud: Record<string, unknown> = {};
   if (user.email) ud.em = [sha(user.email)];
   if (user.phone) ud.ph = [sha(String(user.phone).replace(/\D/g, "").replace(/^0/, "972"))];
-  if (user.userId) ud.external_id = [sha(user.userId)];
+  // external_id: our visitor id (dd_vid cookie), sent as-is so it equals the browser pixel's external_id; members without one fall back to their hashed user id
+  if (user.vid) ud.external_id = [user.vid];
+  else if (user.userId) ud.external_id = [sha(user.userId)];
+  if (user.name) {
+    const [fn, ...rest] = user.name.trim().split(/\s+/);
+    if (fn) ud.fn = [sha(fn)];
+    if (rest.length) ud.ln = [sha(rest.join(" "))];
+  }
+  if (user.phone || user.email) ud.country = [sha("il")];
   if (user.ip) ud.client_ip_address = user.ip;
   if (user.ua) ud.client_user_agent = user.ua;
   if (user.fbc) ud.fbc = user.fbc;
@@ -60,10 +68,18 @@ async function capiTo(pixel: string, token: string | undefined, event: string, e
   }
 }
 
-/** Pull ip / user agent / _fbc / _fbp from an incoming request. */
-export function capiCtx(req: Request): Pick<CapiUser, "ip" | "ua" | "fbc" | "fbp"> {
+/** Pull ip / user agent / _fbc / _fbp / dd_vid from an incoming request. `body` (the client's own read of
+ *  the same cookies, plus fbclid) fills in when a cookie is missing from the request. */
+export function capiCtx(req: Request, body?: Record<string, unknown>): Pick<CapiUser, "ip" | "ua" | "fbc" | "fbp" | "vid"> {
   const h = req.headers;
   const cookie = h.get("cookie") ?? "";
   const ck = (n: string) => cookie.match(new RegExp(`(?:^|; )${n}=([^;]+)`))?.[1] ?? null;
-  return { ip: (h.get("x-forwarded-for") ?? "").split(",")[0].trim() || null, ua: h.get("user-agent"), fbc: ck("_fbc"), fbp: ck("_fbp") };
+  const fromBody = (k: string, re: RegExp) => { const v = body?.[k]; return typeof v === "string" && re.test(v) ? v : null; };
+  return {
+    ip: (h.get("x-forwarded-for") ?? "").split(",")[0].trim() || null,
+    ua: h.get("user-agent"),
+    fbc: ck("_fbc") ?? fromBody("fbc", /^fb\.1\.\d+\.[\w-]{10,300}$/),
+    fbp: ck("_fbp") ?? fromBody("fbp", /^fb\.1\.\d+\.\d+$/),
+    vid: ck("dd_vid") ?? fromBody("vid", /^v[a-z0-9]{8,30}$/),
+  };
 }

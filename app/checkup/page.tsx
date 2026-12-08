@@ -12,9 +12,12 @@ export const metadata: Metadata = {
   openGraph: { title: "כמה אתה והעסק שלך מוכנים ל-2027?", description: "צ׳קאפ אישי ועסקי + תוכנית ל-2027 מניר דובדבני. במתנה.", locale: "he_IL" },
 };
 
-export default async function CheckupPage({ searchParams }: { searchParams: Promise<{ src?: string; ref?: string }> }) {
-  const { src, ref } = await searchParams;
+export default async function CheckupPage({ searchParams }: { searchParams: Promise<{ src?: string; ref?: string; go?: string; utm_source?: string; utm_medium?: string }> }) {
+  const { src, ref, go, utm_source, utm_medium } = await searchParams;
   const userId = await getSessionUserId();
   if (await consentPending(userId)) return <ConsentGate />;
-  return <CheckupClient loggedIn={!!userId} source={(src ?? (ref ? `ref-${ref}` : userId ? "app" : "web")).replace(/[^a-z0-9_-]/gi, "").slice(0, 40)} />;
+  // Nir's organic links (ManyChat etc.) carry utm_medium=organic → their own source, counted under Nir
+  const organic = utm_medium === "organic" ? `org-${utm_source ?? "nir"}` : null;
+  const source = (src ?? organic ?? (ref ? `ref-${ref}` : userId ? "app" : "web")).replace(/[^a-z0-9_-]/gi, "").slice(0, 40);
+  return <CheckupClient loggedIn={!!userId} source={source} autostart={go === "1"} />;
 }

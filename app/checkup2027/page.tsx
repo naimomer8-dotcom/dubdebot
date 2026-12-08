@@ -10,7 +10,8 @@ export const metadata: Metadata = {
 
 export default async function Checkup2027({ searchParams }: { searchParams: Promise<{ src?: string }> }) {
   const { src } = await searchParams;
-  const GO = `/checkup?src=${(src ?? "meta").replace(/[^a-z0-9_-]/gi, "").slice(0, 40) || "meta"}`;
+  // straight to the details form and then question 1 (no second intro screen that repeats this page's title)
+  const GO = `/checkup?src=${(src ?? "meta").replace(/[^a-z0-9_-]/gi, "").slice(0, 40) || "meta"}&go=1`;
   return (
     <div className="lp">
       <header className="lp-top">
@@ -40,7 +41,7 @@ export default async function Checkup2027({ searchParams }: { searchParams: Prom
       </section>
 
       <section className="lp-sec">
-        <h2>מה תקבל בסוף 7 הדקות</h2>
+        <h2>מה תקבל בסוף 10 הדקות</h2>
         <div className="lp-grid3">
           {[
             ["01", "ציון עסקי וציון אישי", "בעסק: חזון, בידול, SOP, תזרים, לידים, מכירות וצוות. אצלך: כלכלת הבית, משכנתא, נדל״ן ופרישה. מ-1 עד 10, בלי הנחות."],
