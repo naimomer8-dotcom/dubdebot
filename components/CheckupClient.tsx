@@ -79,7 +79,7 @@ export default function CheckupClient({ loggedIn, source = "app", autostart = fa
   const sQs = useMemo(() => QUESTIONS.filter((q) => q.station === station.id), [station.id]);
   const q = sQs[qIdx];
   const answered = Object.keys(answers).length;
-  const progress = Math.min(100, Math.round((((phase === "profile" ? pIdx : PROFILE.length) + answered) / (PROFILE.length + QUESTIONS.length)) * 100));
+  const progress = Math.min(100, Math.round((((phase === "details" || phase === "intro" ? 0 : phase === "profile" ? pIdx : PROFILE.length) + answered) / (PROFILE.length + QUESTIONS.length)) * 100));
 
   const live = useMemo(() => {
     const out: Record<string, number> = {};
@@ -609,13 +609,13 @@ function Details({ onSave }: { onSave: (c: { name: string; phone: string }) => P
       <section className="cx-gate-score cx-enter">
         <p className="cx-kicker">לפני שמתחילים</p>
         <h2 className="cx-h2 big">למי לבנות את התוכנית?</h2>
-        <p className="cx-lede sm">שם וטלפון, ומתחילים. {NS} תחנות, כ-10 דקות. בסוף מקבלים ציון לעסק ולחיים, משוב, ותוכנית עסקית ואישית ל-2027. התשובות נשמרות תוך כדי, ואם משהו יקטע אותך, נחזור אליך להשלים ביחד.</p>
+        <p className="cx-lede sm">שם וטלפון, ומתחילים. כ-10 דקות, ובסוף ציון לעסק ולחיים ותוכנית עסקית ואישית ל-2027.</p>
       </section>
       <form className="cx-card cx-gate-form cx-enter" style={{ animationDelay: "120ms" }} onSubmit={async (e) => { e.preventDefault(); setBusy(true); setBad(false); const ok = await onSave({ name, phone }); setBusy(false); if (!ok) setBad(true); }}>
         <h3>הצ׳קאפ שלך</h3>
         <label><span>שם מלא</span><input required value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" autoFocus /></label>
         <label><span>טלפון נייד</span><input required inputMode="tel" dir="ltr" value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" placeholder="05X-XXXXXXX" /></label>
-        {bad && <p className="cx-err" role="alert">צריך שם וטלפון נייד תקין.</p>}
+        {bad && <p className="cx-err" role="alert">לא הצלחנו לשמור. בדוק שהטלפון נייד תקין ונסה שוב.</p>}
         <button className="cx-cta" disabled={busy}><span>{busy ? "רגע..." : "מתחילים את הצ׳קאפ"}</span><Icon name="arrowLeft" size={18} /></button>
         <p className="cx-help">במתנה. בלי כרטיס אשראי. יועץ מהצוות של ניר יחזור אליך לעבור על התוכנית.</p>
       </form>
