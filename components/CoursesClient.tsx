@@ -10,7 +10,7 @@ import { LIBRARY, type Course } from "@/lib/courses";
 import { WORKSHOP } from "@/lib/money";
 import type { ConvItem, ShellUser } from "@/lib/data";
 
-export default function CoursesClient({ user, conversations, leadSent, links: initialLinks }: { user: ShellUser; conversations: ConvItem[]; leadSent: boolean; links: Record<string, string> }) {
+export default function CoursesClient({ user, conversations, leadSent, links: initialLinks, gifts = [] }: { user: ShellUser; conversations: ConvItem[]; leadSent: boolean; links: Record<string, string>; gifts?: number[] }) {
   const [side, setSide] = useState(false);
   const [links, setLinks] = useState(initialLinks);
   const [syncing, setSyncing] = useState(false);
@@ -51,7 +51,8 @@ export default function CoursesClient({ user, conversations, leadSent, links: in
 
   const Card = ({ c, i }: { c: Course; i: number }) => {
     const href = links[String(c.id)];
-    const open = paid && (!!href || c.kind === "course");
+    const gifted = gifts.includes(c.id);
+    const open = (paid || gifted) && (!!href || c.kind === "course");
     const ping = () => { try { navigator.sendBeacon("/api/courses/open", new Blob([JSON.stringify({ id: c.id })], { type: "application/json" })); } catch {} };
     return (
       <div id={`c-${c.id}`} className={`crs crs-${c.kind} ${c.bonus ? "crs-bonus" : ""} ${open ? "" : paid ? "is-pending" : "is-locked"}`}>

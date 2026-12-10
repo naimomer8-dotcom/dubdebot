@@ -10,6 +10,7 @@ import { PRIVACY_VERSION, MARKETING_CONSENT_VERSION, consentFields, clientIp } f
 import { capi, capiCtx } from "@/lib/metaCapi";
 import { openOnboardingLead } from "@/lib/crm";
 import { sendDp2 } from "@/lib/dp2";
+import { grantGift } from "@/lib/gifts";
 
 export const runtime = "nodejs";
 
@@ -69,6 +70,8 @@ export async function POST(req: Request) {
       })
       .eq("id", existing.id);
     await supabase.from("events").insert({ user_id: existing.id, type: "marketing_consent", meta: { source: "signup_claim", version: MARKETING_CONSENT_VERSION } });
+    // gift links only add courses; the claimed account keeps its original source utm
+    await grantGift(existing.id, utm).catch((e) => console.error("gift", e));
     await emit("signup", existing.id, { marketing_consent: marketingConsent, utm, claimed: true });
     await openOnboardingLead({ userId: existing.id, fullName, phone, email, source: "signup_claim" }).catch((e) => console.error("onboarding lead", e));
     await sendDp2(existing.id, "welcome").catch((e) => console.error("dp2 welcome", e));
@@ -120,6 +123,7 @@ export async function POST(req: Request) {
   });
 
   await supabase.from("events").insert({ user_id: userId, type: "marketing_consent", meta: { source: "signup", version: MARKETING_CONSENT_VERSION } });
+  await grantGift(userId, utm).catch((e) => console.error("gift", e));
   await emit("signup", userId, { marketing_consent: marketingConsent, utm });
   await openOnboardingLead({ userId, fullName, phone, email, source: "signup" }).catch((e) => console.error("onboarding lead", e));
   await sendDp2(userId, "welcome").catch((e) => console.error("dp2 welcome", e));

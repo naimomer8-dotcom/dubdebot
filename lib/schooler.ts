@@ -110,6 +110,20 @@ function linksFrom(body: string): Record<string, string> {
  * Safe to repeat: Schooler answers an existing student with "students_exists" and the same link.
  * welcome=false for re-syncs, so a member is not emailed again.
  */
+/** Enrolls the user in the given courses only (gift links). Same response shape as enrollAllCourses. */
+export async function enrollCourses(user: { email: string; full_name: string; phone?: string | null }, ids: number[], welcome = true) {
+  const links: Record<string, string> = {};
+  if (!headers()) return { ok: false as const, reason: "schooler not configured", links };
+  const student = { name: user.full_name, email: user.email, student_phone: (user.phone ?? "").replace(/\D/g, ""), password: makePassword() };
+  const results: { id: number; ok: boolean; status: number }[] = [];
+  for (const [i, id] of ids.entries()) {
+    const r = await post(`/courses/${id}/enroll_students`, [{ ...student, send_welcome_email_course: welcome && i === 0 }]);
+    results.push({ id, ok: r.ok, status: r.status });
+    if (r.ok) Object.assign(links, linksFrom(r.body));
+  }
+  return { ok: results.every((r) => r.ok), results, links };
+}
+
 export async function enrollAllCourses(user: { email: string; full_name: string; phone?: string | null }, welcome = true) {
   const links: Record<string, string> = {};
   if (!headers()) return { ok: false as const, reason: "schooler not configured", links };
