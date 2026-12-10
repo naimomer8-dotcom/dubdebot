@@ -28,7 +28,9 @@ export default async function CoursePage({ params, searchParams }: { params: Pro
   if (!shell) redirect("/");
   if (!shell.user.consent) return <ConsentGate firstName={shell.user.firstName} />;
   if (shell.user.access.status === "expired") return <ExpiredScreen user={shell.user} />;
-  const locked = shell.user.access.status !== "paid";
+  const { data: g } = await db().from("users").select("gift_courses").eq("id", userId).single();
+  const gifted = ((g?.gift_courses as number[] | null) ?? []).includes(course.id);
+  const locked = shell.user.access.status !== "paid" && !gifted;
   const { data } = await db().from("vimeo_videos").select("id, name, duration, embed_url, lesson").eq("course_id", course.id).eq("hidden", false).order("lesson", { ascending: true, nullsFirst: false }).limit(300);
   const lessons: Lesson[] = (data ?? []).map((v, i) => ({ id: String(v.id), n: i + 1, title: String(v.name ?? "").replace(/\s+/g, " ").trim(), duration: v.duration ?? 0, embed: locked ? "" : String(v.embed_url ?? "") }));
   return (

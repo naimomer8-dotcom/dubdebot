@@ -35,6 +35,8 @@ export default function RegisterForm() {
     try {
       const r = new URLSearchParams(window.location.search).get("ref");
       if (r) localStorage.setItem("dp_ref", r.slice(0, 16));
+      const g = new URLSearchParams(window.location.search).get("gift");
+      if (g) localStorage.setItem("dp_gift", g.slice(0, 32));
     } catch {}
   }, []);
 
@@ -84,11 +86,13 @@ export default function RegisterForm() {
     setErrors({});
     const utm: Record<string, string> = {};
     new URLSearchParams(window.location.search).forEach((v, k) => {
-      if (k.startsWith("utm_") || k === "fbclid" || k === "gclid" || k === "ref") utm[k] = v;
+      if (k.startsWith("utm_") || k === "fbclid" || k === "gclid" || k === "ref" || k === "gift") utm[k] = v;
     });
     try {
       const saved = localStorage.getItem("dp_ref");
       if (!utm.ref && saved) utm.ref = saved;
+      const gift = localStorage.getItem("dp_gift");
+      if (!utm.gift && gift) utm.gift = gift;
     } catch {}
     try {
       const res = await fetch("/api/register", {

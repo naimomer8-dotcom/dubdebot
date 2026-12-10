@@ -17,6 +17,6 @@ export default async function CoursesPage() {
   if (!shell) redirect("/");
   if (!shell.user.consent) return <ConsentGate firstName={shell.user.firstName} />;
   if (shell.user.access.status === "expired") return <ExpiredScreen user={shell.user} />;
-  const { data: u } = await db().from("users").select("course_links").eq("id", userId).single();
-  return <CoursesClient user={shell.user} conversations={shell.conversations} leadSent={shell.leadSent} links={(u?.course_links as Record<string, string>) ?? {}} />;
+  const { data: u } = await db().from("users").select("course_links, gift_courses").eq("id", userId).single();
+  return <CoursesClient user={shell.user} conversations={shell.conversations} leadSent={shell.leadSent} links={(u?.course_links as Record<string, string>) ?? {}} gifts={(u?.gift_courses as number[] | null) ?? []} />;
 }
