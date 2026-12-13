@@ -1,8 +1,6 @@
-import { WORKSHOP } from "./money";
-
 /** Duvdevani Platform – subscription tiers. All prices are before VAT; VAT is added on top. */
 export const VAT = 0.18;
-export type Tier = "basic" | "private" | "upgrade" | "pro";
+export type Tier = "basic" | "private" | "upgrade";
 export type Billing = "onetime" | "installments";
 
 // order matters: sales first (Nir's "מודל כוכב"); מקצוען בנדל״ן is shown separately as a bonus
@@ -19,94 +17,76 @@ export const COURSES = [
 export const BONUS_COURSE = "מקצוען בנדל״ן";
 export const BOOKS = ["להיות אלפא בעסקים", "המחיר למשתפן", "בסוף יצא לך ארנב", "האדם מחפש עצמאות"];
 
-/** Regular (anchor) price per month, before VAT. The launch prices below are the "מחיר השקה". */
-export const REGULAR_MONTHLY = 450;
-/** Value of one 4-hour physical workshop (Nir, meeting 14.10.2026). */
-export const WORKSHOP_VALUE = 470;
+/** Physical workshops with Nir for members: one per half-year (Nir, 13.12.2026: don't promise quarterly). */
+export const WORKSHOPS_PER_YEAR = 2;
+/** Monthly Zoom with Nir: marketed as "זום חודשי (12 זומים בשנה עם ניר דובדבני)". */
+export const ZOOM_LINE = "זום חודשי (12 זומים בשנה עם ניר דובדבני)";
+/** Built into every account, the free one included: an activation call, not a sales call. */
+export const RE_MEETING = "פגישת אסטרטגיית השקעות נדל״ן";
 
-const BASE_FEATURES = [
-  "גישה מלאה לפלטפורמה: דובדבוט זמין לך 24/6 עם כל הכלים",
-  `${COURSES.length} קורסים דיגיטליים של ניר (${COURSES.slice(0, 3).join(", ")} ועוד) + בונוס: ${BONUS_COURSE}`,
-  `${BOOKS.length} רבי המכר של ניר בדיגיטל: ${BOOKS.join(", ")}`,
-  `הסדנה הפיזית "${WORKSHOP.name}" (${WORKSHOP.subtitle}), ${WORKSHOP.cadence}: ${WORKSHOP.perYear} מפגשים בשנה`,
-  "פגישה אסטרטגית חודשית בזום עם ניר: מנועי צמיחה + שאלות ותשובות",
+/** What the free דובדבני נטו opens (no credit card, no time limit). */
+export const FREE_FEATURES = [
+  "דובדבוט 24/6 עם כל 13 הכלים",
+  "שיחה חופשית בכל נושא, ושיחה קולית עם ניר",
+  `${RE_MEETING}, במתנה`,
 ];
 
-/** Base annual price: 12 × 299 in installments, or 12 × 229 paid at once. */
-const BASIC = { installments: 299 * 12, onetime: 229 * 12 };
+const BASE_FEATURES = [
+  "דובדבוט 24/6 עם כל 13 הכלים",
+  `${COURSES.length} קורסים דיגיטליים של ניר + בונוס: ${BONUS_COURSE}`,
+  `${BOOKS.length} רבי המכר של ניר בדיגיטל`,
+  ZOOM_LINE,
+  `${WORKSHOPS_PER_YEAR} סדנאות פיזיות עם ניר בשנה, אחת בכל חציון`,
+  RE_MEETING,
+];
 
 export type Plan = {
   id: Tier;
   name: string;
   tagline: string;
-  extra: number; // added on top of the basic price (0 for basic); pro is a flat price
-  flat?: Record<Billing, number>;
+  price: Record<Billing, number>; // per year, before VAT
   features: string[];
   highlight?: string;
 };
 
+/** The free plan, shown next to the paid ones. Not a Tier: anyone signed up and not paid is on it. */
+export const FREE_PLAN = { name: "דובדבני נטו", tagline: "דובדבוט, היועץ העסקי של ניר, פתוח לך במתנה", features: FREE_FEATURES };
+
+/** Prices from the Dec 2026 catalog ("קטלוג דובדבני - תמחור חדש"). Internal ids stay as they were (no data migration). */
 export const PLANS: Plan[] = [
   {
     id: "basic",
-    name: "Platform Basic",
-    tagline: "כל הידע של ניר, זמין לך 24/6, לשנה שלמה",
-    extra: 0,
+    name: "דובדבני פלוס",
+    tagline: "כל האונליין של ניר, וזום חודשי איתו, לשנה שלמה",
+    price: { onetime: 4908, installments: 5748 },
     features: BASE_FEATURES,
   },
   {
     id: "private",
-    name: "Platform Private",
-    tagline: "הכל, ויועץ עסקי אמיתי שמטמיע איתך",
-    extra: 590,
-    features: ["כל מה שב-Platform Basic", "פגישת הטמעה של שעתיים וחצי, אחד על אחד, עם יועץ עסקי בכיר שמטמיע איתך את הכל על העסק שלך"],
+    name: "דובדבני 1:1",
+    tagline: "הכל, ויועץ עסקי בכיר שמטמיע איתך",
+    price: { onetime: 5508, installments: 6348 },
+    features: ["כל מה שבדובדבני פלוס", "פגישה של שעה וחצי, אחד על אחד, עם יועץ עסקי בכיר מהצוות של ניר"],
     highlight: "הכי משתלם",
   },
   {
     id: "upgrade",
-    name: "Platform Upgrade",
-    tagline: "הכל, ופגישה אישית עם ניר דובדבני בעצמו",
-    extra: 2500,
-    features: ["כל מה שב-Platform Basic", "פגישת אסטרטגיה אישית עם ניר דובדבני (במקום הפגישות עם היועץ)"],
-  },
-  {
-    id: "pro",
-    name: "Platform Pro",
-    tagline: "הכל כלול. כולל פודקאסט אחד על אחד עם ניר",
-    extra: 0,
-    flat: { onetime: 8700, installments: 9700 },
-    features: ["כל מה שב-Platform Basic", "פגישת הטמעה של שעתיים וחצי עם יועץ עסקי בכיר", "פגישה אישית עם ניר דובדבני", "פרק פודקאסט אחד על אחד עם ניר דובדבני על העסק שלך, מוקלט עד 60 יום מהסליקה"],
-    highlight: "הכל כלול",
+    name: "דובדבני פרסונל",
+    tagline: "הכל, ופגישת אסטרטגיה אישית עם ניר דובדבני בעצמו",
+    price: { onetime: 8628, installments: 9468 },
+    features: ["כל מה שבדובדבני פלוס", "פגישת אסטרטגיה אישית עם ניר דובדבני, על העסק שלך"],
   },
 ];
 
 export const RENEWAL_MONTHLY = 69; // after the first year, before VAT
 
 export const planById = (id: string | null | undefined) => PLANS.find((p) => p.id === id) ?? null;
-export const TIER_RANK: Record<Tier, number> = { basic: 1, private: 2, upgrade: 3, pro: 4 };
+/** Display name for any stored tier, including the retired "pro" (no members held it at the switch). */
+export const tierName = (t: string | null | undefined) => planById(t)?.name ?? (t === "pro" ? "Platform Pro (ישן)" : "");
+export const TIER_RANK: Record<Tier, number> = { basic: 1, private: 2, upgrade: 3 };
 
-/** Time-limited offers a person currently holds (see lib/offers.ts). Values are ISO expiry times. */
-/** friendHalf: joined through a member's link → 50% off the first annual subscription (any tier, best price wins over the other offers). */
-/** webinarHalf: the live-webinar gift → Platform Private at 50% off the first year. */
-/** blackFriday: site-wide Black Friday sale → 50% off the first annual subscription, every tier, until BLACK_FRIDAY_END. */
-export type Offers = { privateHalf?: string; installmentsAtOnetime?: string; friendHalf?: string; webinarHalf?: string; blackFriday?: string };
-/** Black Friday 2026: 50% off every package, through Monday 30.11 23:59 (Israel). */
-export const BLACK_FRIDAY_END = "2026-11-30T23:59:59+02:00";
-export const blackFridayLive = (now = Date.now()) => now < Date.parse(BLACK_FRIDAY_END);
-export const FRIEND_DISCOUNT = 0.5;
-export const PRIVATE_HALF_EXTRA = 295;
-
-export function priceOf(tier: Tier, billing: Billing, offers?: Offers | null) {
-  const p = planById(tier)!;
-  // win-back: 12 installments at the one-time price
-  const base = billing === "installments" && offers?.installmentsAtOnetime ? BASIC.onetime : BASIC[billing];
-  // trial bonus: Alpha Private add-on at half price
-  const extra = tier === "private" && offers?.privateHalf ? PRIVATE_HALF_EXTRA : p.extra;
-  let net = p.flat ? p.flat[billing] : base + extra;
-  if (offers?.friendHalf || offers?.blackFriday) {
-    const full = p.flat ? p.flat[billing] : BASIC[billing] + p.extra;
-    net = Math.min(net, Math.round(full * (1 - FRIEND_DISCOUNT)));
-  }
-  if (tier === "private" && offers?.webinarHalf) net = Math.min(net, Math.round((BASIC[billing] + p.extra) * (1 - FRIEND_DISCOUNT)));
+export function priceOf(tier: Tier, billing: Billing) {
+  const net = planById(tier)!.price[billing];
   const vat = Math.round(net * VAT * 100) / 100;
   const total = Math.round((net + vat) * 100) / 100;
   return { net, vat, total, perMonth: Math.round((total / 12) * 100) / 100, perMonthNet: Math.round((net / 12) * 100) / 100 };
@@ -119,6 +99,5 @@ export function nextTier(tier: Tier | null): Plan | null {
   if (!tier) return planById("basic");
   if (tier === "basic") return planById("private");
   if (tier === "private") return planById("upgrade");
-  if (tier === "upgrade") return planById("pro");
   return null;
 }

@@ -121,7 +121,7 @@ export default function CoursesClient({ user, conversations, leadSent, links: in
 
               <Link className="ws-strip gb" href="/money">
                 <span className="ws-strip-ico"><Icon name="coin" size={20} /></span>
-                <span><small>הסדנה הרבעונית · {WORKSHOP.perYear} מפגשים בשנה, {WORKSHOP.hours} שעות פנים מול פנים עם ניר</small><b>{WORKSHOP.name} · {WORKSHOP.subtitle}</b></span>
+                <span><small>הסדנאות הפיזיות · {WORKSHOP.perYear} בשנה, {WORKSHOP.cadence}, {WORKSHOP.hours} שעות פנים מול פנים עם ניר</small><b>{WORKSHOP.name} · {WORKSHOP.subtitle}</b></span>
                 <Icon name="arrowLeft" size={18} className="ico-move" />
               </Link>
 

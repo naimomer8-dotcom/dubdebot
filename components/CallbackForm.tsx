@@ -4,10 +4,9 @@ import Link from "next/link";
 
 const OPTIONS = [
   ["unsure", "עוד לא יודע"],
-  ["basic", "Basic"],
-  ["private", "Private"],
-  ["upgrade", "Upgrade"],
-  ["pro", "Pro"],
+  ["basic", "פלוס"],
+  ["private", "1:1"],
+  ["upgrade", "פרסונל"],
 ] as const;
 
 export default function CallbackForm({ source }: { source: string }) {

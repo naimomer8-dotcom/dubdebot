@@ -39,7 +39,7 @@ export async function clearSession() {
  * "paid" = an active subscription (courses, zoom, workshop). "free" = everyone else, with no expiry.
  * "expired" now means only a user the back office blocked (access_until set to the BLOCKED sentinel).
  */
-export type Access = { status: "free" | "paid" | "expired"; plan: "free" | "paid"; tier: "basic" | "private" | "upgrade" | "pro" | null; accessUntil: string; daysLeft: number; renewalRequestedAt: string | null; renewalMode: string };
+export type Access = { status: "free" | "paid" | "expired"; plan: "free" | "paid"; tier: "basic" | "private" | "upgrade" | null; accessUntil: string; daysLeft: number; renewalRequestedAt: string | null; renewalMode: string };
 
 /** Back-office "block" writes this date. Anything before 2001 = blocked (no real access date is that old). */
 export const BLOCKED_UNTIL = "1970-01-02T00:00:00.000Z";
@@ -53,7 +53,8 @@ export function accessOf(row: { plan?: string | null; tier?: string | null; acce
   return {
     status: blocked ? "expired" : paid ? "paid" : "free",
     plan: paid ? "paid" : "free",
-    tier: paid ? ((row.tier as Access["tier"]) ?? "basic") : null,
+    // "pro" was retired with the Dec 2026 plans (no member held it); read it as the top tier
+    tier: paid ? (row.tier === "pro" ? "upgrade" : ((row.tier as Access["tier"]) ?? "basic")) : null,
     renewalMode: row.renewal_mode ?? "none",
     accessUntil: new Date(until).toISOString(),
     daysLeft: Math.max(0, Math.ceil(ms / 86400_000)),

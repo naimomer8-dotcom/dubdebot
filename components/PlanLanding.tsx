@@ -7,9 +7,8 @@ import Icon, { type IconName } from "./Icon";
 import AiCore from "./AiCore";
 import NirPhoto from "./NirPhoto";
 import { Brand, GroupLogo } from "./BrandBar";
-import { BONUS_COURSE, BOOKS, COURSES, PLANS, REGULAR_MONTHLY, RENEWAL_MONTHLY, TIER_RANK, WORKSHOP_VALUE, VAT, ils, planById, priceOf, type Billing, type Offers, type Tier } from "@/lib/plans";
+import { BONUS_COURSE, BOOKS, COURSES, PLANS, RE_MEETING, RENEWAL_MONTHLY, TIER_RANK, VAT, WORKSHOPS_PER_YEAR, ZOOM_LINE, ils, planById, priceOf, type Billing, type Tier } from "@/lib/plans";
 import { PERSONAS, SHABBAT_NOTE } from "@/lib/platform";
-import { WORKSHOP } from "@/lib/money";
 import { COMMON_FAQ, PLAN_PAGES, ctaHref } from "@/lib/planPages";
 import { DISCLAIMER_LONG } from "@/lib/disclaimer";
 
@@ -17,20 +16,20 @@ const BASE_ITEMS: { icon: IconName; t: string; d: string }[] = [
   { icon: "spark", t: "דובדבוט 24/6", d: "ניר בגרסה דיגיטלית: תחזית, תוכנית עבודה, תסריט מכירה, ניתוח דוחות ועוד, על העסק שלך. בשבת נחים." },
   { icon: "layers", t: `${COURSES.length} קורסים + בונוס`, d: `${COURSES.slice(0, 4).join(" · ")} ועוד. בונוס: ${BONUS_COURSE}.` },
   { icon: "bookmark", t: `${BOOKS.length} רבי המכר של ניר`, d: BOOKS.join(" · ") },
-  { icon: "coin", t: `הסדנה "${WORKSHOP.name}"`, d: `${WORKSHOP.subtitle}. ${WORKSHOP.perYear} מפגשים בשנה, ${WORKSHOP.cadence}, ${WORKSHOP.hours} שעות פנים מול פנים עם ניר.` },
-  { icon: "calendar", t: "זום חודשי עם ניר", d: "פגישה אסטרטגית: מנועי צמיחה, ואחר כך שאלות ותשובות. שולחים שאלה מראש וניר עונה עליה." },
+  { icon: "coin", t: `${WORKSHOPS_PER_YEAR} סדנאות פיזיות בשנה`, d: "אחת בכל חציון, כ-4 שעות פנים מול פנים עם ניר, בחדר מלא בבעלי עסקים שעושים." },
+  { icon: "calendar", t: ZOOM_LINE, d: "פגישה אסטרטגית: מנועי צמיחה, ניתוח עסקים בלייב, ושאלות ותשובות. שולחים שאלה מראש וניר עונה עליה." },
+  { icon: "target", t: RE_MEETING, d: "פגישה אישית עם אנליסט מהאקדמיה להשקעות על אסטרטגיית ההשקעות שלך בנדל״ן. כלולה בכל חשבון, מתואמת איתך בטלפון." },
   { icon: "vault", t: "התיק העסקי שלך", d: "כל התוצרים, המשימות והמספרים נשמרים במקום אחד, ודובדבוט זוכר את העסק." },
 ];
 
-export default function PlanLanding({ tier, signedIn, firstName, owned, offers, passParams, giftClosed = false }: { tier: Tier; signedIn: boolean; firstName: string | null; owned: Tier | null; offers: Offers; passParams: Record<string, string>; giftClosed?: boolean }) {
+export default function PlanLanding({ tier, signedIn, firstName, owned, passParams }: { tier: Tier; signedIn: boolean; firstName: string | null; owned: Tier | null; passParams: Record<string, string> }) {
   const plan = planById(tier)!;
   const page = PLAN_PAGES[tier];
   const [billing, setBilling] = useState<Billing>("onetime");
   const [faq, setFaq] = useState<number | null>(0);
   const [stuck, setStuck] = useState(false);
-  const pr = priceOf(tier, billing, offers);
-  const other = priceOf(tier, billing === "onetime" ? "installments" : "onetime", offers);
-  const regularMonthly = plan.flat ? null : REGULAR_MONTHLY + plan.extra / 12;
+  const pr = priceOf(tier, billing);
+  const other = priceOf(tier, billing === "onetime" ? "installments" : "onetime");
   const included = owned ? TIER_RANK[tier] <= TIER_RANK[owned] : false;
   const href = ctaHref(tier, billing, signedIn, passParams);
   const ctaLabel = included ? "כלול במסלול שלך" : owned ? `שדרוג ל-${plan.name}` : `להצטרף ל-${plan.name}`;
@@ -61,7 +60,7 @@ export default function PlanLanding({ tier, signedIn, firstName, owned, offers, 
             <Brand href={signedIn ? "/chat" : "/"} />
             <div className="topnav-links">
               {PLANS.map((p) => (
-                <Link key={p.id} href={`/plans/${p.id}`} aria-current={p.id === tier ? "page" : undefined} className={p.id === tier ? "on" : ""}>{p.name.replace("Platform ", "")}</Link>
+                <Link key={p.id} href={`/plans/${p.id}`} aria-current={p.id === tier ? "page" : undefined} className={p.id === tier ? "on" : ""}>{p.name.replace("דובדבני ", "")}</Link>
               ))}
             </div>
             <div className="topnav-end">
@@ -77,18 +76,13 @@ export default function PlanLanding({ tier, signedIn, firstName, owned, offers, 
             <span className="badge"><Icon name="gem" size={14} /> {page.eyebrow} · {PERSONAS[tier]}</span>
             <h1 className="h-display">{page.title} <span className="gold">{page.gold}</span></h1>
             <p className="lead">{page.promise}</p>
-            {tier === "private" && offers.webinarHalf && !owned && (
-              <p className="pl-gift"><Icon name="gem" size={15} /> <span><b>המתנה מהוובינר:</b> 50% הנחה על השנה הראשונה, המחיר כאן כבר אחרי ההנחה. בתוקף עד {new Date(offers.webinarHalf).toLocaleString("he-IL", { timeZone: "Asia/Jerusalem", weekday: "long", day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" })}.</span></p>
-            )}
-            {giftClosed && !offers.webinarHalf && <p className="pl-gift off"><Icon name="clock" size={15} /> <span>המתנה מהוובינר כבר לא בתוקף. היא נפתחת שוב בוובינר הבא.</span></p>}
             <div className="pl-price-chip">
-              {regularMonthly && <s className="num">{ils(regularMonthly)}</s>}
-              <b className="num">{ils(priceOf(tier, "onetime", offers).perMonthNet)}</b>
+              <b className="num">{ils(priceOf(tier, "onetime").perMonthNet)}</b>
               <span>לחודש · מנוי שנתי בתשלום אחד · לא כולל מע״מ</span>
             </div>
             <div className="pl-hero-cta">
               <Cta id="hero-cta" />
-              {!signedIn && <a className="btn btn-ghost" href={giftHref}>או להתחיל בחינם, בלי כרטיס</a>}
+              {!signedIn && <a className="btn btn-ghost" href={giftHref}>או להתחיל בדובדבני נטו, במתנה</a>}
             </div>
             <ul className="pl-proof">
               <li><b className="num">22</b><span>שנה של ליווי עסקים</span></li>
@@ -119,12 +113,12 @@ export default function PlanLanding({ tier, signedIn, firstName, owned, offers, 
         {/* ---------- what's included ---------- */}
         <section className="section pl-sec">
           <div className="wrap">
-            <div className="sec-head"><span className="eyebrow">מה כלול</span><h2 className="h-display">{tier === "basic" ? "הכל, לשנה שלמה." : <>כל מה שב-Basic. <span className="gold">ועוד.</span></>}</h2></div>
+            <div className="sec-head"><span className="eyebrow">מה כלול</span><h2 className="h-display">{tier === "basic" ? "הכל, לשנה שלמה." : <>כל מה שבדובדבני פלוס. <span className="gold">ועוד.</span></>}</h2></div>
             {page.extras.length > 0 && (
               <div className="pl-extras">
                 {page.extras.map((x) => (
                   <div key={x.t} className="pl-extra gb">
-                    <span className="pl-extra-tag">כלול ב-{plan.name.replace("Platform ", "")}</span>
+                    <span className="pl-extra-tag">כלול ב{plan.name}</span>
                     <b>{x.t}</b><p>{x.d}</p>
                   </div>
                 ))}
@@ -145,18 +139,18 @@ export default function PlanLanding({ tier, signedIn, firstName, owned, offers, 
         <section className="section pl-sec" id="price">
           <div className="wrap pl-buy">
             <div className="plans-value pl-value glass edge">
-              <h4>מה זה שווה, במחיר רגיל</h4>
-              <div className="pv-row"><span>הפלטפורמה ודובדבוט, 12 חודשים × {ils(REGULAR_MONTHLY)}</span><b className="num">{ils(REGULAR_MONTHLY * 12)}</b></div>
-              <div className="pv-row"><span>4 מפגשי סדנה &quot;{WORKSHOP.name}&quot; × {ils(WORKSHOP_VALUE)}</span><b className="num">{ils(WORKSHOP_VALUE * 4)}</b></div>
-              <div className="pv-row"><span>12 פגישות אסטרטגיות בזום עם ניר</span><b>כלול</b></div>
+              <h4>מה מקבלים בשנה</h4>
+              <div className="pv-row"><span>דובדבוט 24/6 עם כל 13 הכלים</span><b>כלול</b></div>
               <div className="pv-row"><span>{COURSES.length} קורסים, בונוס ו-{BOOKS.length} ספרים</span><b>כלול</b></div>
+              <div className="pv-row"><span>{ZOOM_LINE}</span><b>כלול</b></div>
+              <div className="pv-row"><span>{WORKSHOPS_PER_YEAR} סדנאות פיזיות עם ניר</span><b>כלול</b></div>
+              <div className="pv-row"><span>{RE_MEETING}</span><b>כלול</b></div>
               {page.extras.map((x) => <div key={x.t} className="pv-row"><span>{x.t}</span><b>כלול</b></div>)}
-              {REGULAR_MONTHLY * 12 + WORKSHOP_VALUE * 4 > priceOf(tier, "onetime").net && <div className="pv-row pv-total"><span>{tier === "basic" ? "שווי לפחות" : "שווי לפחות, עוד לפני הליווי האישי"}</span><b className="num">{ils(REGULAR_MONTHLY * 12 + WORKSHOP_VALUE * 4)}</b></div>}
+              <div className="pv-row pv-total"><span>מהשנה השנייה</span><b className="num">{ils(RENEWAL_MONTHLY)} לחודש</b></div>
               <small className="muted">כל הסכומים לא כוללים מע״מ.</small>
             </div>
 
             <div className="pl-pricebox glass gb live" aria-labelledby="pb-h">
-              <span className="plans-anchor pl-anchor"><span className="pa-tag">מחיר השקה</span>{regularMonthly && <span>מחיר רגיל <s className="num">{ils(regularMonthly)}</s> לחודש</span>}</span>
               <h3 id="pb-h">{plan.name}</h3>
               <div className="bill-toggle" role="radiogroup" aria-label="אופן תשלום">
                 <button role="radio" aria-checked={billing === "onetime"} className={billing === "onetime" ? "on" : ""} onClick={() => setBilling("onetime")}>תשלום אחד <small>הכי משתלם</small></button>
@@ -192,8 +186,8 @@ export default function PlanLanding({ tier, signedIn, firstName, owned, offers, 
             </div>
             {!signedIn && (
               <div className="pl-gift glass edge">
-                <div><b>רוצה להתחיל בלי לשלם?</b><span>הבוט, הרנטגן, הצ׳קאפ והתיק העסקי פתוחים בחינם. בלי כרטיס אשראי.</span></div>
-                <a className="btn btn-glass" href={giftHref}>להתחיל בחינם</a>
+                <div><b>רוצה להתחיל בלי לשלם?</b><span>דובדבני נטו: דובדבוט עם כל 13 הכלים ו{RE_MEETING}, במתנה. בלי כרטיס אשראי.</span></div>
+                <a className="btn btn-glass" href={giftHref}>להתחיל במתנה</a>
               </div>
             )}
           </div>

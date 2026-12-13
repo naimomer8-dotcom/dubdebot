@@ -4,18 +4,18 @@
  * Pure data and functions – shared by the money page, the API, the bot context and the admin business file.
  */
 
-/** The workshop Nir runs for members, once a quarter. */
+/** The workshop Nir runs for members: one of the 2 physical workshops a year (one per half-year; Nir, 13.12.2026). */
 export const WORKSHOP = {
   name: "להעיר את הכסף שבך",
   subtitle: "קורס מקצוען בכסף",
-  cadence: "אחת לרבעון",
-  perYear: 4,
+  cadence: "פעם בחציון",
+  perYear: 2,
   hours: 4,
   /** ISO date of the next meeting, or null until it is published. */
   nextDate: null as string | null,
   nextPlaceholder: "התאריך הבא יפורסם בקרוב",
   about:
-    "סדנה פיזית של 4 שעות עם ניר, פעם ברבעון, לחברי הפלטפורמה. מדברים על כסף בלי לייפות: כמה העסק באמת מרוויח, כמה אתה מושך לעצמך, איך מתמחרים בביטחון, ואיך כסף שנכנס הופך לנכס ולא נעלם.",
+    "סדנה פיזית של 4 שעות עם ניר, פעם בחציון, לחברי הפלטפורמה. מדברים על כסף בלי לייפות: כמה העסק באמת מרוויח, כמה אתה מושך לעצמך, איך מתמחרים בביטחון, ואיך כסף שנכנס הופך לנכס ולא נעלם.",
   topics: [
     "תמחור בביטחון: להפסיק להתנצל על המחיר",
     "לשלם קודם לעצמך: משכורת קבועה לבעלים",

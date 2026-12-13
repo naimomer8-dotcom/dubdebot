@@ -5,7 +5,7 @@ import { nextWebinar } from "@/lib/webinarDates";
 
 export const runtime = "nodejs";
 
-const PLANS: Record<string, string> = { basic: "Basic", private: "Private", upgrade: "Upgrade", pro: "Pro", unsure: "עוד לא יודע" };
+const PLANS: Record<string, string> = { basic: "דובדבני פלוס", private: "דובדבני 1:1", upgrade: "דובדבני פרסונל", unsure: "עוד לא יודע" };
 
 /**
  * Public "call me back in 5 minutes" form from the webinar (second CTA next to "join now").

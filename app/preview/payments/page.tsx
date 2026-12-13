@@ -11,7 +11,7 @@ export default async function PreviewPayments({ searchParams }: { searchParams: 
   const now = Date.now();
   const iso = (d: number) => new Date(now + d * 864e5).toISOString();
   const names = ["מיכל כהן", "יוסי לוי", "דנה אברהם", "אבי מזרחי", "רונית שגיא", "עידו פרץ", "נועה ברק", "שי אלון", "ליאת גל", "תומר רז", "הילה דוד", "גיא נחום"];
-  const tiers: Tier[] = ["basic", "private", "basic", "upgrade", "private", "pro", "basic", "private", "basic", "upgrade", "basic", "private"];
+  const tiers: Tier[] = ["basic", "private", "basic", "upgrade", "private", "upgrade", "basic", "private", "basic", "upgrade", "basic", "private"];
   const reps = ["נדב", "שירן", null];
   const payments: Payment[] = names.map((n, i) => {
     const billing: Billing = i % 3 === 0 ? "installments" : "onetime";
