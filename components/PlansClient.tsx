@@ -26,7 +26,7 @@ const COMPARE: { label: string; on: Col[] }[] = [
   { label: ZOOM_LINE, on: PAID },
   { label: `${WORKSHOPS_PER_YEAR} סדנאות פיזיות עם ניר בשנה`, on: PAID },
   { label: RE_MEETING, on: ALL },
-  { label: "פגישה אחד על אחד עם יועץ עסקי בכיר", on: ["private"] },
+  { label: "פגישה אחד על אחד עם יועץ עסקי בכיר (שעה וחצי)", on: ["private"] },
   { label: "פגישת אסטרטגיה אישית עם ניר", on: ["upgrade"] },
 ];
 
@@ -219,7 +219,7 @@ export default function PlansClient({ user, conversations, focus, autoBuy = fals
           <div><Icon name="bookmark" size={18} /><b>{BOOKS.length} רבי המכר של ניר</b><span>{BOOKS.join(" · ")}</span></div>
           <div><Icon name="user" size={18} /><b>{WORKSHOPS_PER_YEAR} סדנאות פיזיות בשנה</b><span>אחת בכל חציון, כ-4 שעות עם ניר על הבמה, בחדר מלא בבעלי עסקים שעושים</span></div>
           <div><Icon name="phone" size={18} /><b>{ZOOM_LINE}</b><span>פגישה אסטרטגית עם ניר: מנועי צמיחה, ניתוח עסקים בלייב, ושאלות ותשובות. שולחים שאלה עד 24 שעות לפני, וניר עונה עליה</span></div>
-          <div><Icon name="gem" size={18} /><b>{RE_MEETING}</b><span>כלולה בכל חשבון, גם בדובדבני נטו. מתואמת איתך בטלפון</span></div>
+          <div><Icon name="gem" size={18} /><b>{RE_MEETING}</b><span>עם אנליסט מהאקדמיה להשקעות. כלולה בכל חשבון, גם בדובדבני נטו. מתואמת איתך בטלפון</span></div>
         </div>
         <p className="plans-renew"><Icon name="clock" size={15} /> * מנוי שנתי: משלמים פעם אחת לשנה (או ב-12 תשלומים). דובדבוט זמין 24/6, כי בשבת אנחנו נחים ומתמקדים במשפחה. אחרי השנה הראשונה המנוי ממשיך אוטומטית ב-{ils(RENEWAL_MONTHLY)} + מע״מ לחודש, בלי לסלוק מחדש. ביטול בכל רגע.</p>
       </section>
