@@ -8,8 +8,17 @@
  */
 const BASE = "https://pay.hyp.co.il/p/";
 
-export function hypReady() {
-  return process.env.PAYMENT_PROVIDER === "hyp" && !!(process.env.HYP_MASOF && process.env.HYP_KEY && process.env.HYP_PASSP);
+/** Hyp keys are set (return URL + renewals can talk to Hyp). */
+export function hypConfigured() {
+  return !!(process.env.HYP_MASOF && process.env.HYP_KEY && process.env.HYP_PASSP);
+}
+
+/**
+ * New payment pages go to Hyp when PAYMENT_PROVIDER=hyp, or, before the switch, only for the
+ * test accounts (PAYMENT_TEST_EMAILS) so a live test runs in production without touching customers.
+ */
+export function hypReady(opts?: { tester?: boolean }) {
+  return hypConfigured() && (process.env.PAYMENT_PROVIDER === "hyp" || !!opts?.tester);
 }
 
 function creds() {

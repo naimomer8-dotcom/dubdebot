@@ -1,5 +1,5 @@
 import { settleHypOrder } from "@/lib/hypOrders";
-import { hypReady } from "@/lib/hyp";
+import { hypConfigured } from "@/lib/hyp";
 import { appUrl } from "@/lib/cardcom";
 
 export const runtime = "nodejs";
@@ -17,7 +17,7 @@ export async function GET(req: Request) {
   const raw = url.search.replace(/^\?/, "");
   const orderId = String(url.searchParams.get("Order") ?? "");
   if (!UUID.test(orderId)) return Response.redirect(`${appUrl()}/plans`, 303);
-  if (!hypReady()) return Response.redirect(`${appUrl()}/pay/thanks?o=${orderId}`, 303);
+  if (!hypConfigured()) return Response.redirect(`${appUrl()}/pay/thanks?o=${orderId}`, 303);
   let status = "pending";
   try {
     status = (await settleHypOrder(raw)).status;

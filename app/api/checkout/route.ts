@@ -55,7 +55,8 @@ export async function POST(req: Request) {
   let total = Math.round((net + vat) * 100) / 100;
   // live payment test: only for accounts listed in PAYMENT_TEST_EMAILS (or the older CARDCOM_TEST_EMAILS) (1 ₪, or 12 ₪ = 12 × 1 ₪ for installments)
   const testers = (process.env.PAYMENT_TEST_EMAILS || process.env.CARDCOM_TEST_EMAILS || "").split(",").map((x) => x.trim().toLowerCase()).filter(Boolean);
-  if (u.email && testers.includes(String(u.email).toLowerCase())) {
+  const tester = !!u.email && testers.includes(String(u.email).toLowerCase());
+  if (tester) {
     total = billing === "installments" ? 12 : 1;
     net = Math.round((total / 1.18) * 100) / 100;
     vat = Math.round((total - net) * 100) / 100;
@@ -75,7 +76,7 @@ export async function POST(req: Request) {
   await emit("checkout_started", s.userId, { order_id: order.id, tier, billing, via, upgrade_from: owned, amount_total: total, utm });
   if (Object.keys(utm).length) await supabase.from("events").insert({ user_id: s.userId, type: "checkout_utm", meta: { order_id: order.id, tier, ...utm } });
 
-  if (hypReady() && via === "self") {
+  if (hypReady({ tester }) && via === "self") {
     const planName = PLANS.find((p) => p.id === tier)!.name;
     try {
       const page = await createHypPaymentPage({
