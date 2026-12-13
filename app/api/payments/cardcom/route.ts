@@ -1,5 +1,5 @@
 import { settleCardcomOrder } from "@/lib/cardcomOrders";
-import { cardcomReady } from "@/lib/cardcom";
+import { cardcomConfigured } from "@/lib/cardcom";
 import { db } from "@/lib/supabase";
 
 export const runtime = "nodejs";
@@ -12,7 +12,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
  * and the LowProfileId, then confirm everything server-to-server with LowProfile/GetLpResult.
  */
 export async function POST(req: Request) {
-  if (!cardcomReady()) return new Response("not configured", { status: 503 });
+  if (!cardcomConfigured()) return new Response("not configured", { status: 503 });
   const url = new URL(req.url);
   const raw = await req.text();
   let body: Record<string, unknown> = {};

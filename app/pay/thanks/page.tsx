@@ -24,12 +24,12 @@ export default async function Thanks({ searchParams }: { searchParams: Promise<{
   if (!UUID.test(orderId)) redirect("/plans");
 
   const supabase = db();
-  const { data: order } = await supabase.from("orders").select("id, user_id, tier, billing, status, amount_total, num_payments, installments, doc_number, doc_url, customer_email").eq("id", orderId).maybeSingle();
+  const { data: order } = await supabase.from("orders").select("id, user_id, tier, billing, status, provider, amount_total, num_payments, installments, doc_number, doc_url, customer_email").eq("id", orderId).maybeSingle();
   if (!order || order.user_id !== userId) redirect("/plans");
 
-  // never open access from the redirect itself: confirm with Cardcom server-to-server
+  // never open access from the redirect itself: Cardcom orders are confirmed server-to-server here; Hyp orders were verified in /api/payments/hyp/return
   let status = order.status as string;
-  if (status !== "paid") status = (await settleCardcomOrder(orderId).catch(() => ({ status: "pending" as const }))).status;
+  if (status !== "paid" && order.provider !== "hyp") status = (await settleCardcomOrder(orderId).catch(() => ({ status: "pending" as const }))).status;
   if (status === "failed") redirect(`/pay/failed?o=${orderId}`);
 
   const { data: fresh } = await supabase.from("orders").select("doc_number, doc_url, num_payments").eq("id", orderId).maybeSingle();
