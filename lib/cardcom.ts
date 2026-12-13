@@ -8,8 +8,14 @@
  */
 const BASE = "https://secure.cardcom.solutions/api/v11";
 
+/** New payment pages on Cardcom (off when PAYMENT_PROVIDER is "off" or "hyp"). */
 export function cardcomReady() {
-  return !!(process.env.CARDCOM_TERMINAL && process.env.CARDCOM_API_NAME) && process.env.PAYMENT_PROVIDER !== "off";
+  return !!(process.env.CARDCOM_TERMINAL && process.env.CARDCOM_API_NAME) && process.env.PAYMENT_PROVIDER !== "off" && process.env.PAYMENT_PROVIDER !== "hyp";
+}
+
+/** Cardcom keys still present: old Cardcom orders can be confirmed and Cardcom tokens charged after the switch. */
+export function cardcomConfigured() {
+  return !!(process.env.CARDCOM_TERMINAL && process.env.CARDCOM_API_NAME);
 }
 
 function creds() {

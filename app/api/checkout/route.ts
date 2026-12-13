@@ -5,6 +5,7 @@ import { emit } from "@/lib/automation";
 import { PLANS, priceOf, TIER_RANK, type Billing, type Tier } from "@/lib/plans";
 import { offersFor } from "@/lib/offers";
 import { cardcomReady, createPaymentPage } from "@/lib/cardcom";
+import { hypReady, createHypPaymentPage } from "@/lib/hyp";
 import { alert } from "@/lib/alerts";
 import { parseInvoice } from "@/lib/invoice";
 
@@ -52,8 +53,8 @@ export async function POST(req: Request) {
   let net = Math.round((target.net - (base?.net ?? 0)) * 100) / 100;
   let vat = Math.round(net * 0.18 * 100) / 100;
   let total = Math.round((net + vat) * 100) / 100;
-  // live payment test: only for accounts listed in CARDCOM_TEST_EMAILS (1 ₪, or 12 ₪ = 12 × 1 ₪ for installments)
-  const testers = (process.env.CARDCOM_TEST_EMAILS || "").split(",").map((x) => x.trim().toLowerCase()).filter(Boolean);
+  // live payment test: only for accounts listed in PAYMENT_TEST_EMAILS (or the older CARDCOM_TEST_EMAILS) (1 ₪, or 12 ₪ = 12 × 1 ₪ for installments)
+  const testers = (process.env.PAYMENT_TEST_EMAILS || process.env.CARDCOM_TEST_EMAILS || "").split(",").map((x) => x.trim().toLowerCase()).filter(Boolean);
   if (u.email && testers.includes(String(u.email).toLowerCase())) {
     total = billing === "installments" ? 12 : 1;
     net = Math.round((total / 1.18) * 100) / 100;
@@ -74,7 +75,28 @@ export async function POST(req: Request) {
   await emit("checkout_started", s.userId, { order_id: order.id, tier, billing, via, upgrade_from: owned, amount_total: total, utm });
   if (Object.keys(utm).length) await supabase.from("events").insert({ user_id: s.userId, type: "checkout_utm", meta: { order_id: order.id, tier, ...utm } });
 
-  if (cardcomReady() && via === "self") {
+  if (hypReady() && via === "self") {
+    const planName = PLANS.find((p) => p.id === tier)!.name;
+    try {
+      const page = await createHypPaymentPage({
+        orderId: order.id,
+        amount: total,
+        payments: billing === "installments" ? 12 : 1,
+        productName: `${planName} · ${owned ? "שדרוג מנוי" : "מנוי שנתי"} · Duvdevani Platform`,
+        customer: { name: u.full_name ?? "", email: u.email ?? null, phone: u.phone ?? null },
+        invoice,
+      });
+      if (page.ok) {
+        await supabase.from("orders").update({ provider: "hyp" }).eq("id", order.id);
+        return json({ status: "redirect", orderId: order.id, total, url: page.url });
+      }
+      await supabase.from("orders").update({ provider: "hyp", provider_error: `sign ${page.code}` }).eq("id", order.id);
+      await alert("hyp_create", "דף התשלום של הייפ לא נוצר", [`קוד: ${page.code}`, "הלקוח הועבר לנציג במקום."], 30);
+    } catch (e) {
+      await alert("hyp_create", "הייפ לא זמין", [`שגיאה: ${(e as Error).message.slice(0, 200)}`, "הלקוח הועבר לנציג במקום."], 30);
+    }
+    // fall through: a rep closes it with a payment link
+  } else if (cardcomReady() && via === "self") {
     const planName = PLANS.find((p) => p.id === tier)!.name;
     const payments = billing === "installments" ? 12 : 1;
     try {

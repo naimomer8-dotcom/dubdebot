@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
-/** While Cardcom confirms the payment, re-check the order every few seconds (server-side verification). */
+/** While the payment provider confirms the payment, re-check the order every few seconds (server-side verification). */
 export default function PayPending() {
   const router = useRouter();
   const [n, setN] = useState(0);

@@ -445,7 +445,7 @@ export default function PaymentsDashboard({ adminName, preview }: { adminName: s
                 <li><i style={{ background: C_REP }} /><span>דרך נציג</span><b className="num">{nis(kpi.rep)}</b><small className="num">{split ? Math.round((kpi.rep / split) * 100) : 0}%</small></li>
               </ul>
             </div>
-            <p className="rv-foot muted">סליקה עצמית תתחבר ל-Cardcom. עד אז כל תשלום שנרשם כאן ידנית נספר בערוץ שבחרת.</p>
+            <p className="rv-foot muted">סליקה עצמית תתחבר לחברת הסליקה. עד אז כל תשלום שנרשם כאן ידנית נספר בערוץ שבחרת.</p>
           </article>
 
           <article className="rv-card glass edge">
@@ -524,7 +524,7 @@ export default function PaymentsDashboard({ adminName, preview }: { adminName: s
             <div className="rv-empty">
               <AiCore size={56} />
               <b>{data.payments.length ? "אין תשלומים שמתאימים לסינון" : "עוד לא נרשמו תשלומים"}</b>
-              <p className="muted">{data.payments.length ? "נסה תקופה רחבה יותר, או סמן \"כל התקופות\"." : "תשלומי סליקה עצמית ייכנסו לכאן אוטומטית אחרי חיבור Cardcom. עסקאות שנסגרו דרך נציג מוסיפים בכפתור \"תשלום חדש\"."}</p>
+              <p className="muted">{data.payments.length ? "נסה תקופה רחבה יותר, או סמן \"כל התקופות\"." : "תשלומי סליקה עצמית ייכנסו לכאן אוטומטית אחרי החיבור לחברת הסליקה. עסקאות שנסגרו דרך נציג מוסיפים בכפתור \"תשלום חדש\"."}</p>
               {!data.payments.length && <button className="btn btn-primary btn-sm" onClick={openNew}><Icon name="plus" size={16} /> תשלום חדש</button>}
             </div>
           ) : (
@@ -707,7 +707,7 @@ function EmptyHint({ onAdd }: { onAdd: () => void }) {
       <AiCore size={48} />
       <div>
         <b>הגרף יתעורר עם התשלום הראשון</b>
-        <p className="muted">סליקה עצמית תיכנס לכאן לבד אחרי חיבור Cardcom. עסקה שנסגרה בטלפון? רושמים אותה עכשיו.</p>
+        <p className="muted">סליקה עצמית תיכנס לכאן לבד אחרי החיבור לחברת הסליקה. עסקה שנסגרה בטלפון? רושמים אותה עכשיו.</p>
       </div>
       <button className="btn btn-glass btn-sm" onClick={onAdd}><Icon name="plus" size={16} /> תשלום חדש</button>
     </div>
