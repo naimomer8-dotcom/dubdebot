@@ -330,7 +330,7 @@ export default function PlansClient({ user, conversations, focus, offers = {}, a
   const bizFooter = (
     <footer className="plans-biz" style={{ textAlign: "center", fontSize: 12.5, opacity: 0.75, lineHeight: 1.7, padding: "28px 16px 40px" }}>
       {BIZ.name} · ח.פ. {BIZ.hp} · {BIZ.address} · טלפון <a href={BIZ.phoneHref}>{BIZ.phone}</a> · <a href={`mailto:${BIZ.email}`}>{BIZ.email}</a>
-      <br />התשלום מתבצע בדף מאובטח של קארדקום (PCI DSS) · <Link href="/terms">תנאי שימוש ומדיניות ביטול</Link> · <Link href="/privacy">פרטיות</Link>
+      <br />התשלום מתבצע בדף מאובטח של חברת הסליקה (PCI DSS) · <Link href="/terms">תנאי שימוש ומדיניות ביטול</Link> · <Link href="/privacy">פרטיות</Link>
     </footer>
   );
 

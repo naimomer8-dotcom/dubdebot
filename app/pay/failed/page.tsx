@@ -35,7 +35,7 @@ export default async function Failed({ searchParams }: { searchParams: Promise<{
           <p className="lead pay-lead">הכרטיס לא חויב. לרוב זו בעיה קטנה: פרט שהוקלד לא נכון, מסגרת אשראי או אישור של חברת האשראי שלא הגיע.</p>
           <ul className="pay-steps">
             <li><span className="tl-ico"><Icon name="check" size={18} /></span><span><b>לבדוק את פרטי הכרטיס</b><small>מספר, תוקף, 3 ספרות בגב ותעודת זהות של בעל הכרטיס.</small></span></li>
-            <li><span className="tl-ico"><Icon name="lock" size={18} /></span><span><b>לנסות כרטיס אחר</b><small>התשלום מאובטח בדף של קארדקום. הפרטים לא נשמרים אצלנו.</small></span></li>
+            <li><span className="tl-ico"><Icon name="lock" size={18} /></span><span><b>לנסות כרטיס אחר</b><small>התשלום מאובטח בדף של חברת הסליקה. הפרטים לא נשמרים אצלנו.</small></span></li>
             <li><span className="tl-ico"><Icon name="phone" size={18} /></span><span><b>להעדיף שנציג יסגור איתך?</b><small>נחזור אליך תוך 24 שעות עם קישור תשלום.</small></span></li>
           </ul>
           <div className="pay-actions">
