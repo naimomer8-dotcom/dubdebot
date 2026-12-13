@@ -611,10 +611,10 @@ export default function ChatClient({
                           </>
                         ) : user.access.plan === "paid" ? (
                           <>
-                            <p>פגישת הטמעה של שעתיים וחצי עם יועץ בכיר נמצאת ב-Platform Private. פגישה עם ניר דובדבני בעצמו נמצאת ב-Platform Upgrade. משלמים רק את ההפרש.</p>
+                            <p>פגישה אחד על אחד עם יועץ בכיר נמצאת בדובדבני 1:1. פגישה עם ניר דובדבני בעצמו נמצאת בדובדבני פרסונל. משלמים רק את ההפרש.</p>
                             <div className="cta-actions">
-                              <a className="btn btn-primary btn-sm" href="/plans?up=private" onClick={() => track("cta_plans", { tier: "private" })}>יועץ אישי · Platform Private</a>
-                              <a className="btn btn-glass btn-sm" href="/plans?up=upgrade" onClick={() => track("cta_plans", { tier: "upgrade" })}><Icon name="crown" size={16} /> פגישה עם ניר · Upgrade</a>
+                              <a className="btn btn-primary btn-sm" href="/plans?up=private" onClick={() => track("cta_plans", { tier: "private" })}>יועץ אישי · דובדבני 1:1</a>
+                              <a className="btn btn-glass btn-sm" href="/plans?up=upgrade" onClick={() => track("cta_plans", { tier: "upgrade" })}><Icon name="crown" size={16} /> פגישה עם ניר · פרסונל</a>
                             </div>
                           </>
                         ) : !WEBINAR_PUBLIC ? (

@@ -8,7 +8,7 @@ import Icon from "./Icon";
 import { Brand, GroupLogo } from "./BrandBar";
 import { useReveal } from "./useReveal";
 import { LIBRARY } from "@/lib/courses";
-import { PLANS, REGULAR_MONTHLY } from "@/lib/plans";
+import { FREE_PLAN, PLANS, RENEWAL_MONTHLY, ils, priceOf } from "@/lib/plans";
 import { WORKSHOP, workshopDateLabel } from "@/lib/money";
 import { PLATFORM_NAME, WHY, READS, OUTPUTS, VERTICALS, ACTIVE_CHECKS, MODES, PERSONAS, SHABBAT_NOTE } from "@/lib/platform";
 import { DISCLAIMER_LONG } from "@/lib/disclaimer";
@@ -149,7 +149,7 @@ export default function PlatformPage({ signedIn }: { signedIn: boolean }) {
             <div className="sec-head reveal">
               <span className="eyebrow">היברידית</span>
               <h2 className="h-display">דיגיטל ביום-יום. <span className="gold">ניר בכיתה.</span></h2>
-              <p className="lead">פעם ברבעון נפגשים פיזית בסדנה "להעיר את הכסף שבך". מעבר לנטוורקינג והקהילה, שואלים את ניר כל שאלה בכיתה, וניר מנתח איתך את העסק ואת הכסף שלו.</p>
+              <p className="lead">פעמיים בשנה, אחת בכל חציון, נפגשים פיזית בסדנה עם ניר. מעבר לנטוורקינג והקהילה, שואלים את ניר כל שאלה בכיתה, וניר מנתח איתך את העסק ואת הכסף שלו.</p>
             </div>
             <div className="ws-feature gb reveal">
               <div className="ws-copy">
@@ -233,7 +233,7 @@ export default function PlatformPage({ signedIn }: { signedIn: boolean }) {
             <div className="sec-head reveal">
               <span className="eyebrow">איזה סוג אתה?</span>
               <h2 className="h-display">יש מסלול <span className="gold">לכל אחד.</span></h2>
-              <p className="lead">מחיר רגיל ₪{REGULAR_MONTHLY} לחודש. בהשקה, מנוי שנתי מ-₪229 לחודש (לפני מע״מ).</p>
+              <p className="lead">{FREE_PLAN.name} פתוח לכולם במתנה. המסלולים בתשלום הם לשנה, מ-{ils(priceOf("basic", "onetime").perMonthNet)} לחודש (לפני מע״מ), ואחר כך המנוי ממשיך ב-{ils(RENEWAL_MONTHLY)} לחודש בלבד.</p>
             </div>
             <div className="plat-personas">
               {PLANS.map((p) => (
@@ -256,9 +256,9 @@ export default function PlatformPage({ signedIn }: { signedIn: boolean }) {
             </div>
             <div className="steps3">
               {[
-                ["נכנסים בחינם", "נרשמים בחצי דקה, בלי כרטיס אשראי, ומתחילים לעבוד עם הבוט כבר היום. בלי הגבלת זמן."],
+                ["מתחילים בדובדבני נטו", "נרשמים בחצי דקה, בלי כרטיס אשראי, ומתחילים לעבוד עם דובדבוט כבר היום, במתנה."],
                 ["בוחרים מסלול", "מתי שמתאים לך. משלמים פעם אחת או ב-12 תשלומים."],
-                ["הכל נפתח מיד", "הקורסים, הספרים והכלים נפתחים תוך דקות, ואתה מוזמן לזום הקרוב ולסדנה \"להעיר את הכסף שבך\"."],
+                ["הכל נפתח מיד", "הקורסים, הספרים והכלים נפתחים תוך דקות, ואתה מוזמן לזום החודשי ולסדנה הפיזית הקרובה."],
               ].map(([t, d], i) => (
                 <div className="step3 reveal" key={t} style={{ transitionDelay: `${i * 80}ms` }}>
                   <span className="step3-n">0{i + 1}</span>

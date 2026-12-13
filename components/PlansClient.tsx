@@ -11,51 +11,49 @@ import Icon from "./Icon";
 import { pixelTrack } from "./MetaPixel";
 import ReferralCard from "./ReferralCard";
 import { Brand } from "./BrandBar";
-import { WORKSHOP } from "@/lib/money";
-import { BONUS_COURSE, BOOKS, COURSES, PLANS, REGULAR_MONTHLY, RENEWAL_MONTHLY, WORKSHOP_VALUE, TIER_RANK, VAT, ils, priceOf, type Billing, type Offers, type Plan, type Tier } from "@/lib/plans";
+import { BONUS_COURSE, BOOKS, COURSES, FREE_PLAN, PLANS, RE_MEETING, RENEWAL_MONTHLY, TIER_RANK, VAT, WORKSHOPS_PER_YEAR, ZOOM_LINE, ils, priceOf, type Billing, type Plan, type Tier } from "@/lib/plans";
 import type { ConvItem, ShellUser } from "@/lib/data";
 import { validTaxId, type InvoiceDetails } from "@/lib/invoice";
 
 type Done = { status: "rep" | "provider_pending"; total: number; plan: string; via: "self" | "rep" };
 
-const COMPARE: { label: string; on: Tier[] }[] = [
-  { label: "דובדבוט: ניר זמין 24/6 וכל הכלים", on: ["basic", "private", "upgrade", "pro"] },
-  { label: `${COURSES.length} קורסים דיגיטליים + בונוס: ${BONUS_COURSE}`, on: ["basic", "private", "upgrade", "pro"] },
-  { label: `${BOOKS.length} רבי המכר של ניר בדיגיטל`, on: ["basic", "private", "upgrade", "pro"] },
-  { label: `סדנת "${WORKSHOP.name}", ${WORKSHOP.cadence} (4 בשנה)`, on: ["basic", "private", "upgrade", "pro"] },
-  { label: "פגישה אסטרטגית חודשית בזום עם ניר", on: ["basic", "private", "upgrade", "pro"] },
-  { label: "פגישת הטמעה של שעתיים וחצי עם יועץ עסקי בכיר", on: ["private", "pro"] },
-  { label: "פגישה אישית עם ניר דובדבני", on: ["upgrade", "pro"] },
-  { label: "פודקאסט אחד על אחד עם ניר", on: ["pro"] },
+type Col = Tier | "free";
+const ALL: Col[] = ["free", "basic", "private", "upgrade"];
+const PAID: Col[] = ["basic", "private", "upgrade"];
+const COMPARE: { label: string; on: Col[] }[] = [
+  { label: "דובדבוט 24/6 + 13 כלים", on: ALL },
+  { label: `${COURSES.length} קורסים + בונוס, ${BOOKS.length} ספרים`, on: PAID },
+  { label: ZOOM_LINE, on: PAID },
+  { label: `${WORKSHOPS_PER_YEAR} סדנאות פיזיות עם ניר בשנה`, on: PAID },
+  { label: RE_MEETING, on: ALL },
+  { label: "פגישה אחד על אחד עם יועץ עסקי בכיר", on: ["private"] },
+  { label: "פגישת אסטרטגיה אישית עם ניר", on: ["upgrade"] },
 ];
+
+const plusMonthly = (b: Billing) => ils(priceOf("basic", b).perMonthNet);
 
 const FAQ = [
-  { q: "מה ההבדל בין תשלום אחד ל-12 תשלומים?", a: "באותו מסלול מקבלים בדיוק את אותו דבר. בתשלום אחד המחיר נמוך יותר (Platform Basic יוצא ₪229 לחודש במקום ₪299), וב-12 תשלומים מחלקים בכרטיס אשראי." },
+  { q: "מה מקבלים בדובדבני נטו?", a: `את דובדבוט 24/6 עם כל 13 הכלים, ו${RE_MEETING}, במתנה ובלי כרטיס אשראי. הקורסים, הספרים, הזום החודשי והסדנאות פתוחים במסלולים בתשלום.` },
+  { q: "מה ההבדל בין תשלום אחד ל-12 תשלומים?", a: `באותו מסלול מקבלים בדיוק את אותו דבר. בתשלום אחד המחיר נמוך יותר (דובדבני פלוס יוצא ${plusMonthly("onetime")} לחודש במקום ${plusMonthly("installments")}), וב-12 תשלומים מחלקים בכרטיס אשראי.` },
   { q: "מה קורה אחרי השנה?", a: `המנוי ממשיך אוטומטית ב-${ils(RENEWAL_MONTHLY)} + מע״מ לחודש, בלי למלא פרטים או לסלוק מחדש. אפשר לבטל בכל רגע, והחיוב נעצר מהחודש הבא.` },
-  { q: "מה פתוח בחינם ומה במסלולים?", a: "הבוט, הרנטגן, הצ׳קאפ העסקי והתיק פתוחים לכולם בחינם, בלי הגבלת זמן. המסלולים מוסיפים את הקורסים, סדנת \"להעיר את הכסף שבך\" וזום חודשי עם ניר." },
   { q: "איך מקבלים את הקורסים?", a: "ברגע שהתשלום עובר, כל הקורסים נפתחים לך באופן אוטומטי במערכת הקורסים, עם אותו מייל שנרשמת איתו." },
   { q: "אפשר לשדרג בהמשך?", a: "כן. משלמים רק את ההפרש בין המסלולים, והשנה שלך ממשיכה מאותו תאריך." },
-  { q: "המחירים כוללים מע״מ?", a: `המחירים מוצגים לפני מע״מ. בכל כרטיס מופיע גם הסכום הכולל עם ${Math.round(VAT * 100)}% מע״מ.` },
+  { q: "המחירים כוללים מע״מ?", a: `המחירים מוצגים לפני מע״מ. בכל מסלול מופיע גם הסכום הכולל עם ${Math.round(VAT * 100)}% מע״מ.` },
 ];
 
-/** Every discount and benefit, so people see all of them in one place (live ones are highlighted). */
-const DEALS = (offers: Offers, trial: boolean) => {
-  const basicSave = priceOf("basic", "installments").net - priceOf("basic", "onetime").net;
-  const proSave = priceOf("pro", "installments").net - priceOf("pro", "onetime").net;
+/** Every benefit in one place (catalog p.17). */
+const DEALS = () => {
+  const plusSave = priceOf("basic", "installments").net - priceOf("basic", "onetime").net;
   return [
-    { tag: "תשלום אחד", title: `חיסכון של ${ils(basicSave)} בשנה`, text: "Platform Basic בתשלום אחד יוצא ₪229 לחודש במקום ₪299.", live: true },
-    { tag: "Platform Pro", title: `${ils(priceOf("pro", "onetime").net)} בתשלום אחד`, text: `במקום ${ils(priceOf("pro", "installments").net)} ב-12 תשלומים. חיסכון של ${ils(proSave)}.`, live: true },
-    { tag: "חודש המתנה", title: "Platform Private בחצי מחיר", text: offers.privateHalf ? `₪295 במקום ₪590, בתוקף עד ${fmt(offers.privateHalf)}.` : "₪295 במקום ₪590 למי שמצטרף לפני שחודש המתנה נגמר.", live: !!offers.privateHalf || trial },
-    { tag: "72 שעות", title: "12 תשלומים במחיר של תשלום אחד", text: offers.installmentsAtOnetime ? `בכל המסלולים, בתוקף עד ${fmt(offers.installmentsAtOnetime)}.` : "הצעה שנפתחת לזמן קצר, נשלחת בוואטסאפ ובמייל.", live: !!offers.installmentsAtOnetime },
-    { tag: "שדרוג", title: "משלמים רק את ההפרש", text: "עוברים למסלול גבוה יותר בכל רגע, והשנה ממשיכה מאותו תאריך.", live: false },
-    { tag: "חבר מביא חבר", title: "החבר נכנס ב-50% הנחה", text: `מי שמצטרף דרך הקישור האישי שלך מקבל 50% הנחה על השנה הראשונה. ואתה מקבל מקום בסדנה "${WORKSHOP.name}" עם ניר דובדבני על כל חבר שהצטרף.`, live: !!offers.friendHalf },
-    { tag: "שנה שנייה", title: `רק ${ils(RENEWAL_MONTHLY)} לחודש`, text: "אחרי השנה הראשונה הכל ממשיך במחיר סמלי, בלי לסלוק מחדש.", live: false },
+    { tag: "דובדבני נטו", title: "מתחילים במתנה", text: "דובדבוט עם כל 13 הכלים, בלי כרטיס אשראי." },
+    { tag: "תשלום אחד", title: `חיסכון של ${ils(plusSave)} בשנה`, text: `דובדבני פלוס בתשלום אחד יוצא ${plusMonthly("onetime")} לחודש במקום ${plusMonthly("installments")}.` },
+    { tag: "שדרוג", title: "משלמים רק את ההפרש", text: "עוברים למסלול גבוה יותר בכל רגע, והשנה ממשיכה מאותו תאריך." },
+    { tag: "חבר מביא חבר", title: "סדנת מכירות פיזית עם ניר", text: "על כל חבר שהצטרף דרך הקישור שלך, מקבלים מקום בסדנת מכירות פיזית." },
+    { tag: "שנה שנייה", title: `רק ${ils(RENEWAL_MONTHLY)} לחודש`, text: "אחרי השנה הראשונה הכל ממשיך, בלי לסלוק מחדש." },
   ];
 };
 
-const fmt = (iso: string) => new Date(iso).toLocaleString("he-IL", { timeZone: "Asia/Jerusalem", day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" });
-
-export default function PlansClient({ user, conversations, focus, offers = {}, autoBuy = false, initialBilling = "onetime" }: { user: ShellUser | null; conversations: ConvItem[]; focus: string | null; offers?: Offers; autoBuy?: boolean; initialBilling?: Billing }) {
+export default function PlansClient({ user, conversations, focus, autoBuy = false, initialBilling = "onetime" }: { user: ShellUser | null; conversations: ConvItem[]; focus: string | null; autoBuy?: boolean; initialBilling?: Billing }) {
   const [billing, setBilling] = useState<Billing>(initialBilling);
   const [pick, setPick] = useState<Plan | null>(null);
   const [agree, setAgree] = useState(false);
@@ -81,7 +79,7 @@ export default function PlansClient({ user, conversations, focus, offers = {}, a
   const trial = !!user && user.access.plan !== "paid";
 
   const diff = (p: Plan) => {
-    const t = priceOf(p.id, billing, offers);
+    const t = priceOf(p.id, billing);
     if (!owned) return t;
     const b = priceOf(owned, billing);
     const net = Math.round((t.net - b.net) * 100) / 100;
@@ -123,32 +121,14 @@ export default function PlansClient({ user, conversations, focus, offers = {}, a
     <div className="plans">
       <header className="plans-hero">
         <span className="eyebrow">מסלולים · Duvdevani Platform</span>
-        <h1 className="h-display">שנה שלמה עם ניר. <span className="gold">אתה בוחר כמה עמוק.</span></h1>
-        <p className="lead">כל המסלולים כוללים את הפלטפורמה להצלחה בעסקים: דובדבוט 24/6, הקורסים הדיגיטליים והספרים של ניר, הסדנה "להעיר את הכסף שבך" פעם ברבעון ופגישה אסטרטגית חודשית בזום עם ניר. ההבדל הוא כמה ליווי אישי אתה רוצה.</p>
-        <div className="plans-anchor" role="note">
-          <span className="pa-tag">מחיר השקה</span>
-          <span>מחיר רגיל <s className="num">{ils(REGULAR_MONTHLY)}</s> לחודש</span>
-          <b className="num">עכשיו מ-{ils(priceOf("basic", "onetime").perMonthNet)} לחודש</b>
-          <small>מנוי שנתי* · + מע״מ</small>
-        </div>
-        {trial && <p className="plans-note"><Icon name="gem" size={15} /> הבוט, הרנטגן, הצ׳קאפ והתיק העסקי פתוחים לך בחינם, בלי הגבלת זמן. המסלולים מוסיפים קורסים, סדנה וזום חודשי עם ניר.</p>}
+        <h1 className="h-display">4 מסלולים. <span className="gold">מתחילים במתנה.</span></h1>
+        <p className="lead">דובדבני נטו פתוח לכולם במתנה. המסלולים בתשלום הם לשנה, והמנוי ממשיך אחר כך ב-{ils(RENEWAL_MONTHLY)} לחודש בלבד. ההבדל בין המסלולים הוא כמה ליווי אישי אתה רוצה.</p>
+        {trial && <p className="plans-note"><Icon name="gem" size={15} /> אתה בדובדבני נטו: דובדבוט עם כל 13 הכלים פתוח לך במתנה, בלי הגבלת זמן. המסלולים מוסיפים קורסים, ספרים, זום חודשי וסדנאות עם ניר.</p>}
         {owned && (
           <p className="plans-note">
             <Icon name="gem" size={15} /> המסלול שלך: <b>{PLANS.find((p) => p.id === owned)?.name}</b>, עד {new Date(user!.access.accessUntil).toLocaleDateString("he-IL")}. בשדרוג משלמים רק את ההפרש.
             <button className="link-btn" style={{ marginInlineStart: "auto" }} onClick={toggleRenewal}>{renewal === "cancelled" ? "החזרת החידוש החודשי" : "ביטול החידוש אחרי השנה"}</button>
           </p>
-        )}
-        {(offers.privateHalf || offers.installmentsAtOnetime || offers.friendHalf || offers.webinarHalf || offers.blackFriday) && (
-          <div className="plans-offer">
-            <Icon name="gem" size={16} />
-            <div>
-              {offers.blackFriday && <p><b>BLACK FRIDAY:</b> 50% הנחה על השנה הראשונה בכל החבילות. המחירים כאן כבר אחרי ההנחה. בתוקף עד {fmt(offers.blackFriday)}.</p>}
-              {offers.friendHalf && !offers.blackFriday && <p><b>חבר הביא אותך:</b> 50% הנחה על השנה הראשונה בכל מסלול. המחירים כאן כבר אחרי ההנחה.</p>}
-              {offers.privateHalf && !offers.friendHalf && !offers.blackFriday && <p><b>בונוס מצטרפים בחודש המתנה:</b> Platform Private בחצי מחיר, ₪295 + מע״מ במקום ₪590. בתוקף עד {fmt(offers.privateHalf)}.</p>}
-              {offers.webinarHalf && <p><b>המתנה מהוובינר:</b> Platform Private ב-50% הנחה על השנה הראשונה. בתוקף עד {fmt(offers.webinarHalf)}.</p>}
-              {offers.installmentsAtOnetime && <p><b>הצעת 72 שעות:</b> 12 תשלומים במחיר של תשלום אחד, בכל המסלולים. בתוקף עד {fmt(offers.installmentsAtOnetime)}.</p>}
-            </div>
-          </div>
         )}
         <div className="bill-toggle" role="radiogroup" aria-label="אופן תשלום">
           <button role="radio" aria-checked={billing === "onetime"} className={billing === "onetime" ? "on" : ""} onClick={() => setBilling("onetime")}>תשלום אחד <small>הכי משתלם</small></button>
@@ -157,9 +137,28 @@ export default function PlansClient({ user, conversations, focus, offers = {}, a
       </header>
 
       <section className="plan-grid" aria-label="המסלולים">
+        <article className={`plan-card ${!owned && user ? "mine" : ""}`}>
+          <span className="plan-persona">במתנה</span>
+          <h2>{FREE_PLAN.name}</h2>
+          <p className="plan-tag">{FREE_PLAN.tagline}</p>
+          <div className="plan-price">
+            <b className="num">{ils(0)}</b>
+            <span>ללא עלות</span>
+          </div>
+          <p className="plan-total">במתנה, בלי כרטיס אשראי</p>
+          <ul className="plan-feats">
+            {FREE_PLAN.features.map((f) => <li key={f}><Icon name="check" size={15} /> {f}</li>)}
+          </ul>
+          {!user ? (
+            <Link className="btn btn-glass btn-block plan-cta" href="/#signup">להתחיל במתנה</Link>
+          ) : owned ? (
+            <span className="btn btn-ghost btn-block plan-cta" aria-disabled="true">כלול במסלול שלך</span>
+          ) : (
+            <span className="btn btn-glass btn-block plan-cta" aria-disabled="true">המסלול שלך</span>
+          )}
+        </article>
         {PLANS.map((p) => {
-          const pr = priceOf(p.id, billing, offers);
-          const reg = priceOf(p.id, billing);
+          const pr = priceOf(p.id, billing);
           const mine = owned === p.id;
           const below = owned ? TIER_RANK[p.id] <= TIER_RANK[owned] : false;
           const d = diff(p);
@@ -170,7 +169,6 @@ export default function PlansClient({ user, conversations, focus, offers = {}, a
               <h2>{p.name}</h2>
               <p className="plan-tag">{p.tagline}</p>
               <div className="plan-price">
-                {reg.net !== pr.net ? <s className="num plan-was">{ils(reg.perMonthNet)}</s> : !p.flat && <s className="num plan-was" title="מחיר רגיל">{ils(REGULAR_MONTHLY + p.extra / 12)}</s>}
                 <b className="num">{ils(pr.perMonthNet)}</b>
                 <span>לחודש · + מע״מ</span>
               </div>
@@ -178,8 +176,8 @@ export default function PlansClient({ user, conversations, focus, offers = {}, a
                 מנוי שנתי* · {billing === "onetime" ? "תשלום אחד" : "12 תשלומים"} · {ils(pr.net)} לשנה + מע״מ ({ils(pr.total)} כולל)
               </p>
               {(() => {
-                const save = billing === "onetime" ? priceOf(p.id, "installments").net - pr.net : reg.net - pr.net;
-                return save > 0 ? <p className="plan-save num"><Icon name="gem" size={13} /> {billing === "onetime" ? "חוסך" : "הנחה של"} {ils(save)} לעומת {billing === "onetime" ? "12 תשלומים" : "המחיר הרגיל"}</p> : null;
+                const save = billing === "onetime" ? priceOf(p.id, "installments").net - pr.net : 0;
+                return save > 0 ? <p className="plan-save num"><Icon name="gem" size={13} /> חוסך {ils(save)} לעומת 12 תשלומים</p> : null;
               })()}
               <ul className="plan-feats">
                 {p.features.map((f) => <li key={f}><Icon name="check" size={15} /> {f}</li>)}
@@ -202,8 +200,8 @@ export default function PlansClient({ user, conversations, focus, offers = {}, a
       <section className="plans-deals glass edge" aria-label="כל ההטבות וההנחות">
         <h3>כל ההטבות וההנחות</h3>
         <div className="deals-grid">
-          {DEALS(offers, !!trial).map((d) => (
-            <div key={d.title} className={`deal ${d.live ? "live" : ""}`}>
+          {DEALS().map((d) => (
+            <div key={d.title} className="deal">
               <span className="deal-tag">{d.tag}</span>
               <b>{d.title}</b>
               <span>{d.text}</span>
@@ -219,18 +217,9 @@ export default function PlansClient({ user, conversations, focus, offers = {}, a
         <div className="incl-grid">
           <div><Icon name="layers" size={18} /><b>{COURSES.length} קורסים דיגיטליים + בונוס</b><span>{COURSES.join(" · ")} · בונוס: {BONUS_COURSE}</span></div>
           <div><Icon name="bookmark" size={18} /><b>{BOOKS.length} רבי המכר של ניר</b><span>{BOOKS.join(" · ")}</span></div>
-          <div><Icon name="user" size={18} /><b>סדנת &quot;{WORKSHOP.name}&quot;</b><span>{WORKSHOP.subtitle} · {WORKSHOP.cadence}, {WORKSHOP.hours} שעות בכיתה עם ניר · {WORKSHOP.topics.slice(0, 3).join(" · ")}</span></div>
-          <div><Icon name="phone" size={18} /><b>פגישה אסטרטגית חודשית בזום</b><span>ניר על מנועי צמיחה, ואחר כך שאלות ותשובות. שולחים שאלה 24 שעות לפני, וניר עונה עליה בזום</span></div>
-        </div>
-        <div className="plans-value">
-          <h4>מה זה שווה, במחיר רגיל</h4>
-          <div className="pv-row"><span>הפלטפורמה ודובדבוט, 12 חודשים × {ils(REGULAR_MONTHLY)}</span><b className="num">{ils(REGULAR_MONTHLY * 12)}</b></div>
-          <div className="pv-row"><span>4 מפגשי סדנה &quot;{WORKSHOP.name}&quot; של 4 שעות × {ils(WORKSHOP_VALUE)}</span><b className="num">{ils(WORKSHOP_VALUE * 4)}</b></div>
-          <div className="pv-row"><span>12 פגישות אסטרטגיות בזום עם ניר</span><b>כלול</b></div>
-          <div className="pv-row"><span>{COURSES.length} קורסים דיגיטליים, בונוס ו-{BOOKS.length} ספרים</span><b>כלול</b></div>
-          <div className="pv-row pv-total"><span>שווי לפחות</span><b className="num">{ils(REGULAR_MONTHLY * 12 + WORKSHOP_VALUE * 4)}</b></div>
-          <div className="pv-row pv-you"><span>אתה משלם במחיר השקה, מנוי שנתי בתשלום אחד, לא כולל מע״מ</span><b className="num">{ils(priceOf("basic", "onetime").net)}</b></div>
-          <a className="pv-more" href="/platform">ההסבר המלא על הפלטפורמה ←</a>
+          <div><Icon name="user" size={18} /><b>{WORKSHOPS_PER_YEAR} סדנאות פיזיות בשנה</b><span>אחת בכל חציון, כ-4 שעות עם ניר על הבמה, בחדר מלא בבעלי עסקים שעושים</span></div>
+          <div><Icon name="phone" size={18} /><b>{ZOOM_LINE}</b><span>פגישה אסטרטגית עם ניר: מנועי צמיחה, ניתוח עסקים בלייב, ושאלות ותשובות. שולחים שאלה עד 24 שעות לפני, וניר עונה עליה</span></div>
+          <div><Icon name="gem" size={18} /><b>{RE_MEETING}</b><span>כלולה בכל חשבון, גם בדובדבני נטו. מתואמת איתך בטלפון</span></div>
         </div>
         <p className="plans-renew"><Icon name="clock" size={15} /> * מנוי שנתי: משלמים פעם אחת לשנה (או ב-12 תשלומים). דובדבוט זמין 24/6, כי בשבת אנחנו נחים ומתמקדים במשפחה. אחרי השנה הראשונה המנוי ממשיך אוטומטית ב-{ils(RENEWAL_MONTHLY)} + מע״מ לחודש, בלי לסלוק מחדש. ביטול בכל רגע.</p>
       </section>
@@ -239,12 +228,12 @@ export default function PlansClient({ user, conversations, focus, offers = {}, a
         <h3>השוואה מלאה</h3>
         <div className="tbl">
           <table>
-            <thead><tr><th scope="col">מה מקבלים</th>{PLANS.map((p) => <th key={p.id} scope="col">{p.name.replace("Platform ", "")}</th>)}</tr></thead>
+            <thead><tr><th scope="col">מה מקבלים</th>{ALL.map((c) => <th key={c} scope="col">{c === "free" ? "נטו" : PLANS.find((p) => p.id === c)!.name.replace("דובדבני ", "")}</th>)}</tr></thead>
             <tbody>
               {COMPARE.map((r) => (
-                <tr key={r.label}><th scope="row">{r.label}</th>{PLANS.map((p) => <td key={p.id}>{r.on.includes(p.id) ? <Icon name="check" size={16} className="gold-ico" /> : <span className="muted" aria-label="לא כלול">—</span>}</td>)}</tr>
+                <tr key={r.label}><th scope="row">{r.label}</th>{ALL.map((c) => <td key={c}>{r.on.includes(c) ? <Icon name="check" size={16} className="gold-ico" /> : <span className="muted" aria-label="לא כלול">—</span>}</td>)}</tr>
               ))}
-              <tr><th scope="row">מחיר לשנה + מע״מ</th>{PLANS.map((p) => <td key={p.id} className="num">{ils(priceOf(p.id, billing, offers).net)}</td>)}</tr>
+              <tr><th scope="row">מחיר לשנה + מע״מ</th>{ALL.map((c) => <td key={c} className="num">{c === "free" ? "ללא עלות" : ils(priceOf(c, billing).net)}</td>)}</tr>
             </tbody>
           </table>
         </div>

@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import ConsentGate from "@/components/ConsentGate";
 import { consentPending } from "@/lib/consent";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { getSessionUserId } from "@/lib/session";
 import { loadShell } from "@/lib/data";
-import { offersFor, guestOffers } from "@/lib/offers";
 import { planById, priceOf, ils, type Tier } from "@/lib/plans";
 import { PLAN_PAGES, carried } from "@/lib/planPages";
 import PlanLanding from "@/components/PlanLanding";
@@ -34,12 +33,12 @@ export async function generateMetadata({ params }: { params: Promise<{ plan: str
 export default async function PlanPage({ params, searchParams }: { params: Promise<{ plan: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const { plan } = await params;
   const p = planById(plan);
+  if (!p && plan === "pro") redirect("/plans/upgrade"); // Platform Pro was retired with the Dec 2026 plans
   if (!p) notFound();
   const userId = await getSessionUserId();
   if (await consentPending(userId)) return <ConsentGate />;
   const shell = userId ? await loadShell(userId) : null;
-  const offers = userId ? await offersFor(userId) : await guestOffers();
   const sp = await searchParams;
   const owned = shell?.user.access.plan === "paid" ? (shell.user.access.tier as Tier | null) : null;
-  return <PlanLanding tier={p.id} signedIn={!!shell} firstName={shell?.user.firstName ?? null} owned={owned} offers={offers} passParams={carried(sp)} giftClosed={sp.gift === "closed"} />;
+  return <PlanLanding tier={p.id} signedIn={!!shell} firstName={shell?.user.firstName ?? null} owned={owned} passParams={carried(sp)} />;
 }
