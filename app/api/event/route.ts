@@ -3,7 +3,7 @@ import { db } from "@/lib/supabase";
 import { requireMember } from "@/lib/session";
 
 export const runtime = "nodejs";
-const ALLOWED = new Set(["cta_clicked", "cta_dismissed", "tool_opened", "file_attached", "xray_shared", "call_started", "wa_group_clicked"]);
+const ALLOWED = new Set(["cta_clicked", "cta_dismissed", "tool_opened", "file_attached", "xray_shared", "call_started", "wa_group_clicked", "onboarding_popup_shown", "onboarding_popup_dismissed"]);
 
 export async function POST(req: Request) {
   const m = await requireMember();

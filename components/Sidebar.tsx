@@ -7,6 +7,7 @@ import { Brand, GroupLogo } from "./BrandBar";
 import { ToolMode } from "@/lib/persona";
 import BottomNav from "./BottomNav";
 import EventsPopup from "./EventsPopup";
+import MeetingPopup from "./MeetingPopup";
 import { nextTier, planById } from "@/lib/plans";
 import type { ConvItem, ShellUser } from "@/lib/data";
 
@@ -252,6 +253,7 @@ export default function Sidebar({
         {toast && <div className="side-toast" role="status">{toast}</div>}
       </aside>
       <BottomNav active={active === "chat" && mode && mode !== "chat" ? undefined : active} />
+      <MeetingPopup />
       <EventsPopup />
     </>
   );

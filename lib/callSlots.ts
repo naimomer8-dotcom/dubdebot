@@ -22,3 +22,12 @@ export function nextAt(hour: number, from = Date.now()) {
 }
 
 export const whenLabel = (t: Date) => t.toLocaleString("he-IL", { timeZone: "Asia/Jerusalem", weekday: "short", day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" });
+
+/** "As soon as possible": now, if it's working hours in Israel (Sun–Thu 9–19, Fri 9–13), otherwise the next morning at 9. */
+export function asapAt(from = Date.now()) {
+  const d = new Date(from);
+  const wd = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Jerusalem", weekday: "short" }).format(d);
+  const h = Number(new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Jerusalem", hour: "2-digit", hour12: false }).format(d)) % 24;
+  const open = wd !== "Sat" && h >= 9 && h < (wd === "Fri" ? 13 : 19);
+  return open ? new Date(from + 15 * 60_000) : nextAt(9, from);
+}
