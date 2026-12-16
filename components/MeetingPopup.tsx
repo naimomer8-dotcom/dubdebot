@@ -105,7 +105,7 @@ export default function MeetingPopup() {
               <li><Icon name="check" size={16} /> תשובה לשאלה אחת שבוערת לך</li>
             </ul>
             {err && <p className="evp-err" role="alert">{err}</p>}
-            <button className="btn btn-primary evp-cta" disabled={busy} onClick={request}>
+            <button className="btn btn-primary evp-cta mtp-cta" disabled={busy} onClick={request}>
               <Icon name="phone" size={18} /> {busy ? "רגע…" : "לתיאום שיחת הטמעה לפלטפורמה לחצו כאן"}
             </button>
             <button className="link-btn evp-later" onClick={close}>לא עכשיו</button>
