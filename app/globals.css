@@ -3340,3 +3340,9 @@ body:has(.pp) { background: #e9e5dd; }
 .ck-personal{border-color:rgba(226,198,142,.35)}
 .lp-stations li.me b{background:transparent;border:1px solid #D6B56E;color:#D6B56E}
 .home-mission{color:inherit;text-decoration:none}.home-mission .home-go{display:inline-flex;align-items:center;justify-content:center}
+
+/* onboarding-call popup (MeetingPopup) */
+.mtp-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.mtp-list li { display: flex; align-items: center; gap: 8px; font-size: 16px; color: var(--text); }
+.mtp-list li svg { color: var(--gold); flex-shrink: 0; }
+.mtp-pick { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px; border-radius: 16px; border: 1px solid var(--hair-2); background: var(--surface); }

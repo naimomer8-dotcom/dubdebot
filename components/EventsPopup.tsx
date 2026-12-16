@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Icon from "./Icon";
+import { waitForMeetingPopup } from "./MeetingPopup";
 import { WORKSHOP_GIFT } from "@/lib/liveEvents";
 import { webinarLabel, WEBINAR_PUBLIC, WEBINAR_TIME, WEBINAR_TITLE, WEBINAR_WA_GROUP } from "@/lib/webinarDates";
 
@@ -43,7 +44,7 @@ export default function EventsPopup() {
         if (!needEvents && !needWa) return;
         setSt(s);
         setPick({ workshop: needWorkshop, webinar: !s.webinar });
-        setTimeout(() => alive && setStep(needEvents ? "events" : "wa"), 1500);
+        waitForMeetingPopup(() => setTimeout(() => alive && setStep(needEvents ? "events" : "wa"), 1500));
       })
       .catch(() => {});
     return () => { alive = false; };
