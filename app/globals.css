@@ -3348,6 +3348,18 @@ body:has(.pp) { background: #e9e5dd; }
 .mtp-pick { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px; border-radius: 16px; border: 1px solid var(--hair-2); background: var(--surface); }
 .btn.mtp-cta { white-space: normal; height: auto; min-height: 56px; padding-block: 12px; line-height: 1.3; text-wrap: balance; text-align: center; }
 
+/* "על מה מתאמנים היום?" focus popup (MeetingPopup) */
+.fcp-tiles { display: grid; gap: 8px; }
+.fcp-tile { display: flex; flex-direction: column; gap: 3px; text-align: start; padding: 13px 14px; border-radius: 16px; border: 1px solid var(--hair-2); background: var(--surface); color: var(--text); font: inherit; cursor: pointer; transition: border-color .2s, background .2s; }
+.fcp-tile b { font-size: 17px; line-height: 1.3; }
+.fcp-tile small { font-size: 13.5px; color: var(--text-2); }
+.fcp-tile:hover, .fcp-tile.on { border-color: rgba(226, 198, 142, .55); background: rgba(226, 198, 142, .07); }
+.fcp-tile.on b::after { content: " ✓"; color: var(--gold); }
+.fcp-soft { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 16px; border: 1px dashed rgba(226, 198, 142, .35); background: rgba(226, 198, 142, .04); }
+.fcp-soft p { margin: 0; font-size: 15px; color: var(--text-2); line-height: 1.45; }
+.fcp-soft b { color: var(--text); }
+.btn.fcp-call { width: 100%; justify-content: center; background: transparent; color: var(--gold); border: 1px solid rgba(226, 198, 142, .45); }
+
 /* ===== campaign offer landing pages (/lp/<offer>) + /investor ===== */
 .olp { min-height: 100dvh; max-width: 480px; margin: 0 auto; padding: 22px 22px 60px; background: radial-gradient(120% 50% at 85% -5%, #4a1220, #250a10 38%, #0d0809 70%, var(--bg)); }
 .olp-top { display: flex; justify-content: space-between; align-items: center; }
