@@ -1,0 +1,170 @@
+[
+ {
+  "code": "CK-E0",
+  "seg": "checkup",
+  "day": 0,
+  "subject": "פרסומת: [[שם]], הצ'ק אפ שלך מחכה"
+ },
+ {
+  "code": "CK-E1",
+  "seg": "checkup",
+  "day": 2,
+  "subject": "פרסומת: הבעיה כמעט אף פעם לא בשיווק"
+ },
+ {
+  "code": "CK-E2",
+  "seg": "checkup",
+  "day": 5,
+  "subject": "פרסומת: שלושת המקומות שאני בודק ראשונים"
+ },
+ {
+  "code": "CK-E3",
+  "seg": "checkup",
+  "day": 9,
+  "subject": "פרסומת: צ'ק אפ בלי תוכנית זה עוד דוח במגירה"
+ },
+ {
+  "code": "CK-E4",
+  "seg": "checkup",
+  "day": 14,
+  "subject": "פרסומת: לפני ההחלטה הגדולה הבאה שלך"
+ },
+ {
+  "code": "CK-E5",
+  "seg": "checkup",
+  "day": 21,
+  "subject": "פרסומת: מה עשית עם הצ'ק אפ?"
+ },
+ {
+  "code": "SL-E0",
+  "seg": "sales",
+  "day": 0,
+  "subject": "פרסומת: [[שם]], יש לך 2 שניות לענות"
+ },
+ {
+  "code": "SL-E1",
+  "seg": "sales",
+  "day": 2,
+  "subject": "פרסומת: \"יקר לי\" זה לא מחיר"
+ },
+ {
+  "code": "SL-E2",
+  "seg": "sales",
+  "day": 5,
+  "subject": "פרסומת: העסקה מתה אחרי השיחה, לא בה"
+ },
+ {
+  "code": "SL-E3",
+  "seg": "sales",
+  "day": 9,
+  "subject": "פרסומת: בוא נשמע שיחה אמיתית שלך"
+ },
+ {
+  "code": "SL-E4",
+  "seg": "sales",
+  "day": 14,
+  "subject": "פרסומת: הלקוח הכי קל שלך כבר קנה ממך"
+ },
+ {
+  "code": "SL-E5",
+  "seg": "sales",
+  "day": 21,
+  "subject": "פרסומת: איזו התנגדות עדיין שורפת לך עסקאות?"
+ },
+ {
+  "code": "MK-E0",
+  "seg": "marketing",
+  "day": 0,
+  "subject": "פרסומת: [[שם]], תראה לי את תוכנית השיווק שלך"
+ },
+ {
+  "code": "MK-E1",
+  "seg": "marketing",
+  "day": 2,
+  "subject": "פרסומת: כמה לקוחות אתה צריך החודש?"
+ },
+ {
+  "code": "MK-E2",
+  "seg": "marketing",
+  "day": 5,
+  "subject": "פרסומת: מי שמדבר לכולם, לא מדבר לאף אחד"
+ },
+ {
+  "code": "MK-E3",
+  "seg": "marketing",
+  "day": 9,
+  "subject": "פרסומת: לפני ששמים שקל על התוכנית"
+ },
+ {
+  "code": "MK-E4",
+  "seg": "marketing",
+  "day": 14,
+  "subject": "פרסומת: ערוץ אחד. חודש אחד. מספר אחד."
+ },
+ {
+  "code": "MK-E5",
+  "seg": "marketing",
+  "day": 21,
+  "subject": "פרסומת: מאיפה הגיע הלקוח האחרון שלך?"
+ },
+ {
+  "code": "FC-E0",
+  "seg": "forecast",
+  "day": 0,
+  "subject": "פרסומת: [[שם]], כמה העסק שלך ירוויח ב-2027?"
+ },
+ {
+  "code": "FC-E1",
+  "seg": "forecast",
+  "day": 2,
+  "subject": "פרסומת: מכרת 2 מיליון ונשארת בלי כסף?"
+ },
+ {
+  "code": "FC-E2",
+  "seg": "forecast",
+  "day": 5,
+  "subject": "פרסומת: החודש שאתה עוד לא רואה"
+ },
+ {
+  "code": "FC-E3",
+  "seg": "forecast",
+  "day": 9,
+  "subject": "פרסומת: תחזית מראה את הפער. היא לא סוגרת אותו"
+ },
+ {
+  "code": "FC-E4",
+  "seg": "forecast",
+  "day": 14,
+  "subject": "פרסומת: על הנייר הרווחת. בבנק אין"
+ },
+ {
+  "code": "FC-E5",
+  "seg": "forecast",
+  "day": 21,
+  "subject": "פרסומת: מה יעד הרווח שלך ל-2027?"
+ },
+ {
+  "code": "INV-E0",
+  "seg": "investor",
+  "day": 0,
+  "subject": "פרסומת: [[שם]], קיבלתי את הפנייה שלך"
+ },
+ {
+  "code": "INV-E1",
+  "seg": "investor",
+  "day": 3,
+  "subject": "פרסומת: משקיעים לא קונים מחזור"
+ },
+ {
+  "code": "INV-E2",
+  "seg": "investor",
+  "day": 7,
+  "subject": "פרסומת: משקיע, שותף, מימון או מכירה?"
+ },
+ {
+  "code": "INV-E3",
+  "seg": "investor",
+  "day": 14,
+  "subject": "פרסומת: לפני שבוחרים כיוון, יושבים"
+ }
+]
