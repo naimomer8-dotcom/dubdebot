@@ -8,6 +8,7 @@ import { sendToMake } from "@/lib/make";
 import { emit } from "@/lib/automation";
 import { PRIVACY_VERSION, MARKETING_CONSENT_VERSION, consentFields, clientIp } from "@/lib/legal";
 import { capi, capiCtx } from "@/lib/metaCapi";
+import { subscribeLp } from "@/lib/ravmesser";
 import { openOnboardingLead } from "@/lib/crm";
 import { sendDp2 } from "@/lib/dp2";
 import { grantGift } from "@/lib/gifts";
@@ -131,6 +132,7 @@ export async function POST(req: Request) {
   await emit("signup", userId, { marketing_consent: marketingConsent, utm });
   await openOnboardingLead({ userId, fullName, phone, email, source: lp ? `lp:${lp.id}` : "signup", note: lpNote }).catch((e) => console.error("onboarding lead", e));
   await sendDp2(userId, "welcome").catch((e) => console.error("dp2 welcome", e));
+  if (lp && marketingConsent) await subscribeLp(userId, lp.id, { email, name: fullName, phone: phone ?? "" }).catch((e) => console.error("ravmesser lp", e));
   await setSession(userId);
   const eventId = `reg_${userId}`;
   if (lp) await capi("Lead", eventId, { email, phone, userId, ...capiCtx(req) }, { content_name: lp.id });
