@@ -11,6 +11,7 @@ import { capi, capiCtx } from "@/lib/metaCapi";
 import { openOnboardingLead } from "@/lib/crm";
 import { sendDp2 } from "@/lib/dp2";
 import { grantGift } from "@/lib/gifts";
+import { offerById } from "@/lib/offers";
 
 export const runtime = "nodejs";
 
@@ -29,12 +30,15 @@ export async function POST(req: Request) {
   const termsAccepted = body.termsAccepted === true;
   const marketingConsent = body.marketingConsent === true;
   const utm = typeof body.utm === "object" && body.utm ? body.utm : {};
+  // campaign landing page (/lp/<offer>): no password, the account is claimed later by "forgot password"
+  const lp = offerById(String(body.lp ?? ""));
+  const lpNote = lp ? `דף נחיתה: ${lp.kick}. ${String(body.lpQuestion ?? "").slice(0, 80)} ${String(body.lpAnswer ?? "").slice(0, 40) || "לא ענה"}` : "";
 
   const errors: Record<string, string> = {};
   if (fullName.length < 2) errors.fullName = "צריך שם מלא";
   if (!isEmail(email)) errors.email = "המייל לא תקין";
   if (!phone) errors.phone = "צריך מספר נייד ישראלי תקין";
-  const pwProblem = passwordProblem(password);
+  const pwProblem = lp && !password ? null : passwordProblem(password);
   if (pwProblem) errors.password = pwProblem;
   if (!termsAccepted) errors.terms = "צריך לאשר את התנאים ומדיניות הפרטיות";
   // marketing consent is required to open an account (checked here, not only in the form)
@@ -54,7 +58,7 @@ export async function POST(req: Request) {
   const supabase = db();
   const { data: existing } = await supabase.from("users").select("id, phone, password_hash").eq("email", email).maybeSingle();
   // pre-registered from the Meta lead form (no password yet): the same email + phone claims the account
-  if (existing && !existing.password_hash && existing.phone === phone) {
+  if (existing && !existing.password_hash && existing.phone === phone && !lp) {
     await supabase
       .from("users")
       .update({
@@ -94,8 +98,8 @@ export async function POST(req: Request) {
       full_name: fullName,
       email,
       phone,
-      password_hash: await hashPassword(password),
-      password_set_at: now,
+      password_hash: password ? await hashPassword(password) : null,
+      password_set_at: password ? now : null,
       ...consentFields("signup", ip, now),
       terms_accepted_at: now,
       privacy_version: PRIVACY_VERSION,
@@ -125,10 +129,11 @@ export async function POST(req: Request) {
   await supabase.from("events").insert({ user_id: userId, type: "marketing_consent", meta: { source: "signup", version: MARKETING_CONSENT_VERSION } });
   await grantGift(userId, utm).catch((e) => console.error("gift", e));
   await emit("signup", userId, { marketing_consent: marketingConsent, utm });
-  await openOnboardingLead({ userId, fullName, phone, email, source: "signup" }).catch((e) => console.error("onboarding lead", e));
+  await openOnboardingLead({ userId, fullName, phone, email, source: lp ? `lp:${lp.id}` : "signup", note: lpNote }).catch((e) => console.error("onboarding lead", e));
   await sendDp2(userId, "welcome").catch((e) => console.error("dp2 welcome", e));
   await setSession(userId);
   const eventId = `reg_${userId}`;
-  await capi("CompleteRegistration", eventId, { email, phone, userId, ...capiCtx(req) }, { content_name: "30 יום במתנה", status: "new" });
+  if (lp) await capi("Lead", eventId, { email, phone, userId, ...capiCtx(req) }, { content_name: lp.id });
+  else await capi("CompleteRegistration", eventId, { email, phone, userId, ...capiCtx(req) }, { content_name: "30 יום במתנה", status: "new" });
   return NextResponse.json({ ok: true, eventId });
 }

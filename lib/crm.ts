@@ -62,13 +62,13 @@ export async function logActivity(a: { leadId: string | null; userId: string | n
  * Every new account gets an onboarding & training meeting: a lead for the call center
  * (rep calls within 24 hours). One open onboarding lead per user.
  */
-export async function openOnboardingLead(u: { userId: string; fullName: string; phone: string | null; email: string | null; source: string }) {
+export async function openOnboardingLead(u: { userId: string; fullName: string; phone: string | null; email: string | null; source: string; note?: string }) {
   const supabase = db();
   const { data: existing } = await supabase.from("leads").select("id").eq("user_id", u.userId).eq("meeting_type", "onboarding").limit(1).maybeSingle();
   if (existing) return existing.id as string;
   const { data: lead } = await supabase
     .from("leads")
-    .insert({ user_id: u.userId, meeting_type: "onboarding", full_name: u.fullName, phone: u.phone ?? "", email: u.email, status: "new", trigger: u.source, note: "נרשם לפלטפורמה (חינם). שיחת הסבר של רבע שעה: להתקשר תוך 24 שעות (קודם מי שבחר מועד)." })
+    .insert({ user_id: u.userId, meeting_type: "onboarding", full_name: u.fullName, phone: u.phone ?? "", email: u.email, status: "new", trigger: u.source, note: `${u.note ? u.note + "\n" : ""}נרשם לפלטפורמה (חינם). שיחת הסבר של רבע שעה: להתקשר תוך 24 שעות (קודם מי שבחר מועד).` })
     .select("id")
     .single();
   if (!lead) return null;
